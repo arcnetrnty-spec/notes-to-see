@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#030712" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com https://cdn.jsdelivr.net 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net https://tessdata.projectnaptha.com blob: data:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <title>NOTES</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./images/icons/app-icon.svg" />
+  <link rel="apple-touch-icon" href="./images/icons/icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NOTES" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <link rel="stylesheet" href="./tailwind-css/style.css" />
+</head>
+
+<body class="min-h-screen flex antialiased selection:bg-cyan-400/30">
+
+  <!-- ==================== DESKTOP WEB SIDEBAR (md+) ==================== -->
+  <aside aria-label="Desktop Navigation"
+    class="app-sidebar hidden md:flex md:flex-col w-64 shrink-0 sticky top-0 h-screen p-4 justify-between z-30">
+    <div class="space-y-6">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 px-2 pt-1">
+        <img id="sidebarAppIcon" src="./images/icons/app-icon.svg" alt="NOTES App Icon"
+          class="h-10 w-10 rounded-xl shadow-md shrink-0" />
+        <div>
+          <p class="brand-title text-lg font-extrabold tracking-widest text-main leading-none">NOTES</p>
+          <p class="text-[11px] text-dim mt-1">Web &amp; App Workspace</p>
+        </div>
+      </div>
+
+      <!-- Primary Create Button for Web -->
+      <button id="sidebarCreateBtn" type="button"
+        class="btn-accent w-full rounded-xl py-2.5 px-4 text-xs inline-flex items-center justify-center gap-2">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"
+          stroke-linecap="round">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+        New Sticky Note
+      </button>
+
+      <!-- Desktop Nav Links -->
+      <nav class="space-y-1.5">
+        <button type="button" data-tab="home"
+          class="sidebar-nav-btn active w-full rounded-xl px-3.5 py-2.5 text-xs font-semibold flex items-center gap-3">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5" />
+            <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" />
+            <path d="M9.5 21v-6h5v6" />
+          </svg>
+          <span>Home</span>
+        </button>
+
+        <button type="button" data-tab="folders"
+          class="sidebar-nav-btn w-full rounded-xl px-3.5 py-2.5 text-xs font-semibold flex items-center gap-3">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" />
+          </svg>
+          <span>Folders</span>
+        </button>
+
+        <button type="button" data-tab="calendar"
+          class="sidebar-nav-btn w-full rounded-xl px-3.5 py-2.5 text-xs font-semibold flex items-center gap-3">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <path d="M16 2v4M8 2v4M3 10h18" />
+          </svg>
+          <span>Calendar</span>
+        </button>
+
+        <button type="button" data-tab="profile"
+          class="sidebar-nav-btn w-full rounded-xl px-3.5 py-2.5 text-xs font-semibold flex items-center gap-3">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
+          </svg>
+          <span>Profile &amp; Settings</span>
+        </button>
+      </nav>
+
+      <!-- Desktop Quick Folders List -->
+      <div class="pt-3 border-t space-y-2" style="border-color: var(--border-subtle);">
+        <p class="px-2 text-[10px] font-bold uppercase tracking-wider text-dim">Folders</p>
+        <div id="sidebarFoldersList" class="space-y-1 max-h-48 overflow-y-auto pr-1">
+          <!-- Populated dynamically by script.js -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Security Shield & Legal Footer -->
+    <div class="space-y-2.5">
+      <div class="app-surface-elevated rounded-xl px-3 py-2.5 flex items-center gap-2.5">
+        <svg class="w-4 h-4 shrink-0 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2">
+          <path d="M12 3l7 4v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V7l7-4z" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <div class="min-w-0">
+          <p class="text-[11px] font-bold text-main leading-tight">Shield Active</p>
+          <p class="text-[10px] text-dim truncate">Anti-Ad &amp; CSP Protected</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-center gap-3 text-[11px] text-dim">
+        <a href="./html/privacy.html" class="hover:text-main hover:underline transition">Privacy</a>
+        <span>&middot;</span>
+        <a href="./html/terms.html" class="hover:text-main hover:underline transition">Terms</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== APP SHELL (Header + Main) ==================== -->
+  <div class="flex-1 flex flex-col min-w-0 min-h-screen">
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="app-header sticky top-0 z-30">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <img id="mobileAppIcon" src="./images/icons/app-icon.svg" alt="NOTES App Icon"
+            class="md:hidden h-9 w-9 rounded-xl shadow-md shrink-0" />
+          <div>
+            <h1 class="brand-title text-lg sm:text-xl font-extrabold tracking-widest text-main leading-none">
+              NOTES
+            </h1>
+            <p id="headerSubtitle" class="text-[11px] text-dim mt-0.5">All Sticky Notes</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <!-- Offline Mode Status Badge (shown automatically when offline) -->
+          <span id="offlineStatusBadge"
+            class="hidden rounded-full px-2.5 py-1 text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 inline-flex items-center gap-1.5"
+            title="Working offline — all changes save locally">
+            <span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>
+            Offline
+          </span>
+
+          <!-- PWA Install Button (shown when installable) -->
+          <button id="installAppBtn" type="button"
+            class="hidden btn-accent rounded-full px-3 py-1.5 text-xs inline-flex items-center gap-1.5"
+            title="Install NOTES App">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke-linecap="round"
+                stroke-linejoin="round" />
+            </svg>
+            <span class="hidden sm:inline">Install App</span>
+          </button>
+
+          <!-- Deadline Notifications Bell -->
+          <div class="relative">
+            <button id="notificationsBtn" type="button"
+              class="app-surface-elevated relative h-10 w-10 rounded-full flex items-center justify-center text-sub hover:text-main transition"
+              title="Deadline Notifications" aria-label="Deadline Notifications" aria-expanded="false"
+              aria-controls="notificationsPanel">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+              </svg>
+              <span id="notifBadge"
+                class="hidden notif-badge absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-extrabold flex items-center justify-center">
+                0
+              </span>
+            </button>
+
+            <!-- Notifications Dropdown Panel -->
+            <div id="notificationsPanel"
+              class="hidden notif-panel absolute right-0 mt-2.5 w-80 sm:w-96 max-w-[90vw] rounded-2xl p-4 space-y-3 z-50">
+              <div class="flex items-center justify-between gap-2 pb-2 border-b"
+                style="border-color: var(--border-subtle);">
+                <div>
+                  <h2 class="text-sm font-bold text-main">Deadline Alerts</h2>
+                  <p id="notifPanelSub" class="text-[11px] text-dim">Notes close to deadline</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button id="markAllReadBtn" type="button" class="hidden text-[11px] font-semibold hover:underline"
+                    style="color: var(--accent);">
+                    Mark all as read
+                  </button>
+                  <button id="closeNotifPanelBtn" type="button"
+                    class="text-xs text-dim hover:text-main px-1.5 py-0.5">✕</button>
+                </div>
+              </div>
+
+              <div id="notifList" class="space-y-2 max-h-72 overflow-y-auto pr-0.5">
+                <!-- Populated dynamically by script.js -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="flex-1 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 pt-6 pb-28 md:pb-10">
+
+      <!-- ===== VIEW 1: HOME (All Notes Shown Here) ===== -->
+      <section id="view-home" class="view-section space-y-4">
+        <!-- Top Controls: Search, All Notes Folder Dropdown, Gray Number Count & Edit Button -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="relative flex-1 max-w-md">
+            <svg class="w-4 h-4 text-dim absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
+            </svg>
+            <input id="searchInput" name="sticky_notes_search_query" type="text" inputmode="search" autocomplete="off"
+              autocorrect="off" autocapitalize="off" spellcheck="false" readonly data-lpignore="true"
+              data-form-type="other" placeholder="Search sticky notes by title, folder, or date..."
+              class="app-input w-full rounded-xl pl-10 pr-9 py-2.5 text-sm" />
+            <button id="clearSearchBtn" type="button"
+              class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 h-6 w-6 rounded-full flex items-center justify-center text-dim hover:text-main transition"
+              aria-label="Clear search">
+              ✕
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between sm:justify-end gap-2">
+            <!-- All Notes Folder Dropdown (No # Hashtags) -->
+            <div class="relative">
+              <button id="folderDropdownBtn" type="button"
+                class="app-surface-elevated rounded-xl px-3.5 py-2 text-xs font-semibold text-main inline-flex items-center gap-2 hover:border-cyan-400/50 transition"
+                aria-expanded="false" aria-controls="folderDropdownMenu">
+                <svg class="w-3.5 h-3.5 shrink-0" style="color: var(--accent);" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2">
+                  <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" />
+                </svg>
+                <span id="folderDropdownLabel">All Notes</span>
+                <span id="notesCountBadge"
+                  class="count-badge-gray rounded-full px-2 py-0.5 text-[11px] font-bold">0</span>
+                <svg id="folderDropdownChevron" class="w-3.5 h-3.5 text-dim transition-transform duration-150"
+                  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+
+              <div id="folderDropdownMenu"
+                class="hidden folder-dropdown-menu absolute left-0 sm:left-auto sm:right-0 mt-2 w-56 rounded-2xl p-2 space-y-1 z-40">
+                <!-- Populated dynamically with All Notes + all created folders -->
+              </div>
+            </div>
+
+            <!-- Edit / Select Mode Button -->
+            <button id="toggleSelectModeBtn" type="button"
+              class="app-surface-elevated rounded-xl px-3.5 py-2 text-xs font-semibold text-sub hover:text-main transition inline-flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 11l3 3L22 4" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" stroke-linecap="round"
+                  stroke-linejoin="round" />
+              </svg>
+              <span id="toggleSelectModeLabel">Edit</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bulk Selection Action Bar (Visible in Edit Mode) -->
+        <div id="bulkActionBar"
+          class="hidden app-surface rounded-2xl p-3 sm:px-4 flex flex-wrap items-center justify-between gap-3"
+          style="border-color: var(--accent);">
+          <div class="flex items-center gap-2.5">
+            <span id="bulkSelectedCount" class="count-badge-gray rounded-full px-2.5 py-1 text-xs font-bold">0</span>
+            <span class="text-xs font-semibold text-main">Selected</span>
+            <button id="bulkSelectAllBtn" type="button" class="text-xs font-semibold hover:underline"
+              style="color: var(--accent);">
+              Select All
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Move selected notes into 1 folder -->
+            <div class="flex items-center gap-1.5">
+              <select id="bulkMoveFolderSelect" class="app-input rounded-xl px-2.5 py-1.5 text-xs">
+                <!-- Populated dynamically with created folders -->
+              </select>
+              <button id="bulkMoveBtn" type="button" class="btn-accent rounded-xl px-3 py-1.5 text-xs">
+                Move
+              </button>
+            </div>
+
+            <button id="bulkPinBtn" type="button"
+              class="app-surface-elevated rounded-xl px-3 py-1.5 text-xs font-semibold text-sub hover:text-main">
+              Pin
+            </button>
+
+            <button id="bulkDeleteBtn" type="button"
+              class="rounded-xl px-3 py-1.5 text-xs font-semibold bg-rose-500/20 text-rose-400 border border-rose-500/40 hover:bg-rose-500/30 transition">
+              Delete
+            </button>
+          </div>
+        </div>
+
+        <!-- Sticky Notes Responsive Grid (Drag-to-Reorder) -->
+        <div id="homeNotesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          <!-- Rendered dynamically by script.js -->
+        </div>
+
+        <!-- Freeform Sticky Wall / Drag-and-Drop Board -->
+        <div id="homeBoardContainer" class="hidden space-y-2">
+          <p class="text-[11px] text-dim flex items-center gap-1.5">
+            <span class="inline-block h-2 w-2 rounded-full" style="background: var(--accent);"></span>
+            Freeform Sticky Wall — drag any note anywhere on the board to organize visually.
+          </p>
+          <div id="stickyBoard" class="sticky-board w-full">
+            <!-- Positioned sticky cards rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- Empty State -->
+        <div id="homeEmptyState" class="hidden app-surface rounded-2xl p-10 text-center space-y-3">
+          <div class="mx-auto h-12 w-12 rounded-2xl flex items-center justify-center"
+            style="background: var(--accent-soft); color: var(--accent);">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 5v14M5 12h14" stroke-linecap="round" />
+            </svg>
+          </div>
+          <h2 class="text-base font-semibold text-main">No sticky notes match</h2>
+          <p class="text-sm text-dim max-w-xs mx-auto">
+            Tap the <span class="font-semibold text-sub">+</span> button below to create a sticky note, checklist, or
+            voice note.
+          </p>
+        </div>
+      </section>
+
+      <!-- ===== VIEW 1B: FOLDERS ===== -->
+      <section id="view-folders" class="view-section hidden space-y-5">
+        <!-- Create New Folder Card -->
+        <div class="app-surface rounded-2xl p-4 sm:p-5">
+          <form id="createFolderForm" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <div class="flex-1">
+              <label for="newFolderNameInput" class="sr-only">New Folder Name</label>
+              <input id="newFolderNameInput" type="text" required maxlength="40"
+                placeholder="Create a new folder (e.g., Projects, School, Finance)..."
+                class="app-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+            </div>
+            <button type="submit"
+              class="btn-accent rounded-xl px-5 py-2.5 text-xs inline-flex items-center justify-center gap-1.5 shrink-0">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <path d="M12 5v14M5 12h14" stroke-linecap="round" />
+              </svg>
+              Create Folder
+            </button>
+          </form>
+        </div>
+
+        <!-- Folders Grid -->
+        <div id="foldersGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Rendered dynamically by script.js -->
+        </div>
+      </section>
+
+      <!-- ===== VIEW 2: CALENDAR (Only Notes Set on the Specific Date) ===== -->
+      <section id="view-calendar" class="view-section hidden space-y-5">
+        <!-- Smart Today Focus & Reminders Strip -->
+        <div class="app-surface rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="h-10 w-10 rounded-xl flex items-center justify-center shrink-0"
+              style="background: var(--accent-soft); color: var(--accent);">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <div>
+              <p class="text-xs font-bold text-main">Today's Focus &amp; Smart Reminders</p>
+              <p id="todayFocusSummary" class="text-xs text-sub mt-0.5">Checking your schedule...</p>
+            </div>
+          </div>
+          <button id="enableNotificationsBtn" type="button"
+            class="app-surface-elevated rounded-xl px-3.5 py-2 text-xs font-semibold text-sub hover:text-main transition">
+            Enable Alerts
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Monthly Calendar Card -->
+          <div class="lg:col-span-5 app-surface rounded-2xl p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-4">
+              <button id="calPrevBtn" type="button"
+                class="app-surface-elevated h-9 w-9 rounded-xl flex items-center justify-center text-sub hover:text-main transition"
+                aria-label="Previous Month">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+
+              <div class="text-center">
+                <h2 id="calMonthLabel" class="text-base font-bold text-main">Month Year</h2>
+                <button id="calTodayBtn" type="button" class="text-[11px] font-medium hover:underline"
+                  style="color: var(--accent);">
+                  Jump to Today
+                </button>
+              </div>
+
+              <button id="calNextBtn" type="button"
+                class="app-surface-elevated h-9 w-9 rounded-xl flex items-center justify-center text-sub hover:text-main transition"
+                aria-label="Next Month">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- Weekday Headers -->
+            <div class="grid grid-cols-7 text-center text-[11px] font-semibold text-dim mb-2">
+              <span>Sun</span>
+              <span>Mon</span>
+              <span>Tue</span>
+              <span>Wed</span>
+              <span>Thu</span>
+              <span>Fri</span>
+              <span>Sat</span>
+            </div>
+
+            <!-- Calendar Days Grid -->
+            <div id="calendarDaysGrid" class="grid grid-cols-7 gap-1.5">
+              <!-- Rendered dynamically by script.js -->
+            </div>
+          </div>
+
+          <!-- Notes for Selected Date -->
+          <div class="lg:col-span-7 space-y-4">
+            <div class="app-surface rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p class="text-[11px] uppercase tracking-wider text-dim font-semibold">Selected Date</p>
+                <h3 id="selectedDateTitle" class="text-lg font-bold text-main mt-0.5">—</h3>
+              </div>
+              <button id="addNoteForDateBtn" type="button"
+                class="btn-accent rounded-xl px-4 py-2 text-xs inline-flex items-center gap-1.5">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M12 5v14M5 12h14" stroke-linecap="round" />
+                </svg>
+                Add Note on This Date
+              </button>
+            </div>
+
+            <div id="calendarNotesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- Only notes matching selectedDate are shown here -->
+            </div>
+
+            <div id="calendarEmptyState" class="hidden app-surface rounded-2xl p-8 text-center space-y-2">
+              <p class="text-sm font-semibold text-main">No notes set for this date</p>
+              <p class="text-xs text-dim">
+                Select another highlighted date on the calendar or add a new sticky note for this day.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== VIEW 3: INTERACTIVE PROFILE (Avatar Studio, Live Stats, Preferences, Security, Trash & Backup) ===== -->
+      <section id="view-profile" class="view-section hidden max-w-4xl mx-auto space-y-5">
+        <!-- Interactive Profile Hero & Live Stats Card -->
+        <div class="app-surface rounded-2xl p-5 sm:p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-4 min-w-0">
+              <!-- Clickable Interactive Avatar -->
+              <div class="relative shrink-0">
+                <button id="avatarStudioToggleBtn" type="button"
+                  class="h-16 w-16 rounded-2xl overflow-hidden flex items-center justify-center text-xl font-extrabold transition hover:scale-105"
+                  style="background: var(--accent-soft); color: var(--accent); border: 2px solid var(--border-strong);"
+                  title="Customize avatar or upload photo">
+                  <span id="profileAvatar">UN</span>
+                  <img id="profileAvatarImg" src="" alt="Profile avatar" class="hidden h-full w-full object-cover" />
+                </button>
+                <span
+                  class="pointer-events-none absolute -bottom-1 -right-1 h-6 w-6 rounded-full flex items-center justify-center text-[10px] font-bold shadow"
+                  style="background: var(--accent); color: var(--accent-text);">
+                  ✎
+                </span>
+              </div>
+
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h2 id="profileDisplayName" class="text-lg font-bold text-main truncate">User Name</h2>
+                  <span id="profileStatusPill" class="rounded-full px-2.5 py-0.5 text-[10px] font-bold"
+                    style="background: var(--accent-soft); color: var(--accent);">
+                    Focused &amp; Creative
+                  </span>
+                </div>
+                <p id="profileDisplayEmail" class="text-sm text-sub truncate mt-0.5">user@example.com</p>
+                <button id="openAvatarStudioLink" type="button" class="text-[11px] font-semibold hover:underline mt-1"
+                  style="color: var(--accent);">
+                  Customize Avatar / Upload Photo
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Expandable Interactive Avatar Studio (15 Men & Women Profiles + Local Secure Photo Upload) -->
+          <div id="avatarStudioPanel" class="hidden app-surface-elevated rounded-2xl p-4 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-bold text-main">15 Interactive Profiles &amp; Avatar Studio</p>
+                <p class="text-[11px] text-dim">Pick a Men or Women profile style, initials, or upload a local photo.
+                </p>
+              </div>
+              <button id="closeAvatarStudioBtn" type="button"
+                class="text-xs font-semibold text-sub hover:text-main px-2 py-1">Done</button>
+            </div>
+
+            <!-- Filter Tabs: All / Women / Men -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div id="profileFilterBar" class="inline-flex items-center gap-1.5">
+                <button type="button" data-profile-filter="all"
+                  class="tag-pill active rounded-full px-3 py-1 text-[11px] font-semibold">All (15)</button>
+                <button type="button" data-profile-filter="women"
+                  class="tag-pill rounded-full px-3 py-1 text-[11px] font-semibold">Women (8)</button>
+                <button type="button" data-profile-filter="men"
+                  class="tag-pill rounded-full px-3 py-1 text-[11px] font-semibold">Men (7)</button>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button type="button" data-avatar-badge="initials"
+                  class="avatar-option rounded-xl px-3 py-1.5 text-[11px] font-bold text-main">Initials</button>
+                <label
+                  class="btn-accent rounded-xl px-3 py-1.5 text-[11px] cursor-pointer inline-flex items-center gap-1.5">
+                  Upload Photo
+                  <input id="avatarUploadInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif"
+                    class="hidden" />
+                </label>
+                <button id="removeAvatarPhotoBtn" type="button"
+                  class="hidden text-[11px] font-semibold text-rose-400 hover:underline px-1.5">
+                  Remove
+                </button>
+              </div>
+            </div>
+
+            <!-- 15 Interactive Profile Cards Grid -->
+            <div id="avatarPresetsGrid" class="grid grid-cols-3 sm:grid-cols-5 gap-2 max-h-64 overflow-y-auto pr-1">
+              <!-- Rendered dynamically by script.js -->
+            </div>
+
+            <p class="text-[10px] text-dim flex items-center gap-1.5">
+              <span class="inline-block h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+              Protected Local Upload — verifies real image bytes, blocks scripts/SVG, strips EXIF GPS data, and saves
+              locally only.
+            </p>
+          </div>
+
+          <!-- Interactive Live Activity Stats -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <button type="button" data-stat-nav="home" class="profile-stat-card rounded-xl p-3 text-left">
+              <p class="text-[11px] font-semibold text-dim">Total Notes</p>
+              <p id="statTotalNotes" class="text-xl font-extrabold text-main mt-0.5">0</p>
+            </button>
+            <button type="button" data-stat-nav="folders" class="profile-stat-card rounded-xl p-3 text-left">
+              <p class="text-[11px] font-semibold text-dim">Folders</p>
+              <p id="statTotalFolders" class="text-xl font-extrabold text-main mt-0.5">0</p>
+            </button>
+            <button type="button" data-stat-nav="home" class="profile-stat-card rounded-xl p-3 text-left">
+              <p class="text-[11px] font-semibold text-dim">Tasks Done</p>
+              <p id="statTasksDone" class="text-xl font-extrabold text-main mt-0.5">0</p>
+            </button>
+            <button type="button" data-stat-nav="calendar" class="profile-stat-card rounded-xl p-3 text-left">
+              <p class="text-[11px] font-semibold text-dim">PIN Locked</p>
+              <p id="statLockedNotes" class="text-xl font-extrabold text-main mt-0.5">0</p>
+            </button>
+          </div>
+
+          <form id="profileForm" class="space-y-4 pt-3 border-t" style="border-color: var(--border-subtle);">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label for="profileNameInput" class="block text-xs font-semibold text-sub mb-1.5">Name</label>
+                <input id="profileNameInput" type="text" required placeholder="Your name"
+                  class="app-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+              </div>
+              <div>
+                <label for="profileEmailInput" class="block text-xs font-semibold text-sub mb-1.5">Email</label>
+                <input id="profileEmailInput" type="email" required placeholder="you@example.com"
+                  class="app-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+              </div>
+              <div>
+                <label for="profileStatusInput" class="block text-xs font-semibold text-sub mb-1.5">Status /
+                  Mood</label>
+                <input id="profileStatusInput" type="text" maxlength="32" placeholder="e.g., Focused & Creative"
+                  class="app-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+              </div>
+            </div>
+            <div class="flex justify-end">
+              <button type="submit" class="btn-accent rounded-xl px-5 py-2 text-xs">
+                Save Profile
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Adjust Preference Card -->
+        <div class="app-surface rounded-2xl p-5 sm:p-6 space-y-5">
+          <div>
+            <h3 class="text-base font-bold text-main">Adjust Preference</h3>
+            <p class="text-xs text-dim mt-0.5">Customize theme, note defaults, and privacy PIN.</p>
+          </div>
+
+          <!-- Theme Selection (Cool Themes & Cute Themes) -->
+          <div class="space-y-4">
+            <div class="space-y-2">
+              <p class="text-xs font-semibold text-sub">Cool Themes</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                <button type="button" data-theme-choice="dark"
+                  class="theme-option app-surface-elevated rounded-xl p-3 text-left flex items-center justify-between gap-2 transition">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span
+                      class="h-7 w-7 rounded-lg bg-[#0f1115] border border-amber-500/60 flex items-center justify-center shrink-0">
+                      <span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span>
+                    </span>
+                    <div class="min-w-0">
+                      <p class="text-xs font-bold text-main truncate">Dark</p>
+                      <p class="text-[10px] text-dim truncate">Obsidian &amp; amber</p>
+                    </div>
+                  </div>
+                  <span class="theme-check text-[10px] font-bold shrink-0" style="color: var(--accent);"></span>
+                </button>
+
+                <button type="button" data-theme-choice="neon-blue"
+                  class="theme-option app-surface-elevated rounded-xl p-3 text-left flex items-center justify-between gap-2 transition">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span
+                      class="h-7 w-7 rounded-lg bg-[#030712] border border-cyan-400/80 flex items-center justify-center shadow-[0_0_10px_rgba(0,212,255,0.45)] shrink-0">
+                      <span class="h-2.5 w-2.5 rounded-full bg-cyan-400"></span>
+                    </span>
+                    <div class="min-w-0">
+                      <p class="text-xs font-bold text-main truncate">Neon Blue</p>
+                      <p class="text-[10px] text-dim truncate">Midnight &amp; cyan</p>
+                    </div>
+                  </div>
+                  <span class="theme-check text-[10px] font-bold shrink-0" style="color: var(--accent);"></span>
+                </button>
+
+                <button type="button" data-theme-choice="cyber-emerald"
+                  class="theme-option app-surface-elevated rounded-xl p-3 text-left flex items-center justify-between gap-2 transition">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span
+                      class="h-7 w-7 rounded-lg bg-[#040c0a] border border-emerald-400/80 flex items-center justify-center shadow-[0_0_10px_rgba(16,185,129,0.45)] shrink-0">
+                      <span class="h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
+                    </span>
+                    <div class="min-w-0">
+                      <p class="text-xs font-bold text-main truncate">Cyber Emerald</p>
+                      <p class="text-[10px] text-dim truncate">Stealth &amp; matrix</p>
+                    </div>
+                  </div>
+                  <span class="theme-check text-[10px] font-bold shrink-0" style="color: var(--accent);"></span>
+                </button>
+
+                <button type="button" data-theme-choice="crimson-carbon"
+                  class="theme-option app-surface-elevated rounded-xl p-3 text-left flex items-center justify-between gap-2 transition">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span
+                      class="h-7 w-7 rounded-lg bg-[#0b0708] border border-red-500/80 flex items-center justify-center shadow-[0_0_10px_rgba(239,68,68,0.45)] shrink-0">
+                      <span class="h-2.5 w-2.5 rounded-full bg-red-500"></span>
+                    </span>
+                    <div class="min-w-0">
+                      <p class="text-xs font-bold text-main truncate">Crimson Carbon</p>
+                      <p class="text-[10px] text-dim truncate">Carbon &amp; red</p>
+                    </div>
+                  </div>
+                  <span class="theme-check text-[10px] font-bold shrink-0" style="color: var(--accent);"></span>
+                </button>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <p class="text-xs font-semibold text-sub">Cute Themes</p>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <button type="button" data-theme-choice="rose-luxe"
+                  class="theme-option app-surface-elevated rounded-xl p-3 text-left flex items-center justify-between gap-2 transition">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span
+                      class="h-7 w-7 rounded-lg bg-[#fdf2f7] border border-pink-500/70 flex items-center justify-center shrink-0">
+                      <span class="h-2.5 w-2.5 rounded-full bg-pink-600"></span>
+                    </span>
+                    <div class="min-w-0">
+                      <p class="text-xs font-bold text-main truncate">Rose Blossom</p>
+                      <p class="text-[10px] text-dim truncate">Blush &amp; rose gold</p>
+                    </div>
+                  </div>
+                  <span class="theme-check text-[10px] font-bold shrink-0" style="color: var(--accent);"></span>
+                </button>
+
+                <button type="button" data-theme-choice="lavender-dream"
+                  class="theme-option app-surface-elevated rounded-xl p-3 text-left flex items-center justify-between gap-2 transition">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span
+                      class="h-7 w-7 rounded-lg bg-[#f5f0ff] border border-purple-500/70 flex items-center justify-center shrink-0">
+                      <span class="h-2.5 w-2.5 rounded-full bg-purple-600"></span>
+                    </span>
+                    <div class="min-w-0">
+                      <p class="text-xs font-bold text-main truncate">Lavender Dream</p>
+                      <p class="text-[10px] text-dim truncate">Pastel lilac &amp; orchid</p>
+                    </div>
+                  </div>
+                  <span class="theme-check text-[10px] font-bold shrink-0" style="color: var(--accent);"></span>
+                </button>
+
+                <button type="button" data-theme-choice="peach-cream"
+                  class="theme-option app-surface-elevated rounded-xl p-3 text-left flex items-center justify-between gap-2 transition">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span
+                      class="h-7 w-7 rounded-lg bg-[#fff6f0] border border-rose-400/80 flex items-center justify-center shrink-0">
+                      <span class="h-2.5 w-2.5 rounded-full bg-rose-500"></span>
+                    </span>
+                    <div class="min-w-0">
+                      <p class="text-xs font-bold text-main truncate">Peach Cream</p>
+                      <p class="text-[10px] text-dim truncate">Warm peach &amp; coral</p>
+                    </div>
+                  </div>
+                  <span class="theme-check text-[10px] font-bold shrink-0" style="color: var(--accent);"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- App Icon Color Picker (Based on Cool & Cute Themes) -->
+          <div class="pt-3 border-t space-y-2.5" style="border-color: var(--border-subtle);">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-semibold text-main">App Icon Color</p>
+                <p class="text-[11px] text-dim mt-0.5">Choose your NOTES app icon style from Cool &amp; Cute themes.</p>
+              </div>
+              <button id="syncIconWithThemeBtn" type="button" class="text-[11px] font-semibold hover:underline shrink-0"
+                style="color: var(--accent);">
+                Match Theme
+              </button>
+            </div>
+            <div id="appIconPickerGrid" class="grid grid-cols-4 sm:grid-cols-7 gap-2">
+              <!-- Rendered dynamically by script.js -->
+            </div>
+          </div>
+
+          <!-- Default Sticky Color & Density -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t" style="border-color: var(--border-subtle);">
+            <div>
+              <label for="prefDefaultColor" class="block text-xs font-semibold text-sub mb-1.5">Default Note
+                Color</label>
+              <select id="prefDefaultColor" class="app-input w-full rounded-xl px-3.5 py-2.5 text-sm">
+                <option value="amber">Amber</option>
+                <option value="cyan">Neon Cyan</option>
+                <option value="rose">Rose</option>
+                <option value="violet">Violet</option>
+                <option value="emerald">Emerald</option>
+              </select>
+            </div>
+            <div>
+              <label for="prefDensity" class="block text-xs font-semibold text-sub mb-1.5">Card Spacing</label>
+              <select id="prefDensity" class="app-input w-full rounded-xl px-3.5 py-2.5 text-sm">
+                <option value="comfortable">Comfortable</option>
+                <option value="compact">Compact</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Home Layout Mode (Grid / Board & Tidy Board) -->
+          <div class="pt-3 border-t space-y-2.5" style="border-color: var(--border-subtle);">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p class="text-xs font-semibold text-main">Home Layout Mode</p>
+                <p class="text-[11px] text-dim mt-0.5">Choose between responsive Grid or freeform drag-and-drop Board.
+                </p>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="app-surface-elevated rounded-xl p-1 inline-flex items-center gap-1" role="group"
+                  aria-label="View Mode">
+                  <button id="modeGridBtn" type="button"
+                    class="mode-btn active rounded-lg px-3 py-1.5 text-xs font-semibold inline-flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="3" y="3" width="7" height="7" rx="1" />
+                      <rect x="14" y="3" width="7" height="7" rx="1" />
+                      <rect x="3" y="14" width="7" height="7" rx="1" />
+                      <rect x="14" y="14" width="7" height="7" rx="1" />
+                    </svg>
+                    Grid
+                  </button>
+                  <button id="modeBoardBtn" type="button"
+                    class="mode-btn rounded-lg px-3 py-1.5 text-xs font-semibold inline-flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="3" y="4" width="8" height="8" rx="1.5" />
+                      <rect x="13" y="11" width="8" height="9" rx="1.5" />
+                      <path d="M14 5h6M14 8h4" stroke-linecap="round" />
+                    </svg>
+                    Board
+                  </button>
+                </div>
+                <button id="autoArrangeBtn" type="button"
+                  class="app-surface-elevated rounded-xl px-3 py-2 text-xs font-semibold text-sub hover:text-main transition"
+                  title="Auto-arrange notes on board">
+                  Tidy Board
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mobile Push Notifications Setting -->
+          <div class="pt-3 border-t flex flex-wrap items-center justify-between gap-3"
+            style="border-color: var(--border-subtle);">
+            <div class="min-w-0">
+              <p class="text-xs font-semibold text-main">Mobile Push Notifications</p>
+              <p id="pushStatusText" class="text-[11px] text-dim mt-0.5">Receive mobile &amp; PWA alerts when deadlines
+                get close.</p>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <button id="testPushBtn" type="button"
+                class="app-surface-elevated rounded-xl px-3 py-1.5 text-[11px] font-semibold text-sub hover:text-main transition">
+                Test Alert
+              </button>
+              <button id="pushToggleBtn" type="button" role="switch" aria-checked="false"
+                aria-label="Toggle Mobile Push Notifications" class="toggle-switch"></button>
+            </div>
+          </div>
+
+          <!-- Private Notes Security PIN -->
+          <div class="pt-3 border-t flex flex-wrap items-center justify-between gap-3"
+            style="border-color: var(--border-subtle);">
+            <div>
+              <p class="text-xs font-semibold text-main">Private Notes PIN</p>
+              <p id="pinStatusText" class="text-[11px] text-dim mt-0.5">Default PIN: 1234 — lock sensitive notes with a
+                4-digit PIN.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="prefPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="4-digit PIN"
+                class="app-input w-28 rounded-xl px-3 py-2 text-xs text-center tracking-widest" />
+              <button id="savePinBtn" type="button" class="btn-accent rounded-xl px-3.5 py-2 text-xs">
+                Set PIN
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Trash Recovery & Encrypted Data Backup Card -->
+        <div class="app-surface rounded-2xl p-5 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="text-base font-bold text-main">Encrypted Backup &amp; Trash</h3>
+                <span
+                  class="rounded-full px-2 py-0.5 text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                  AES-256
+                </span>
+              </div>
+              <p class="text-xs text-dim mt-0.5">Export &amp; import local storage backups locked with a passphrase
+                (tamper-proof).</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="exportBackupBtn" type="button"
+                class="btn-accent rounded-xl px-3.5 py-2 text-xs inline-flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <rect x="4" y="11" width="16" height="10" rx="2" />
+                  <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                </svg>
+                Export Secure
+              </button>
+              <label
+                class="app-surface-elevated rounded-xl px-3.5 py-2 text-xs font-semibold text-sub hover:text-main transition cursor-pointer inline-flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 3v12m0-12l-4 4m4-4l4 4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                </svg>
+                Import Secure
+                <input id="importBackupInput" type="file" accept=".json,application/json" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Recently Deleted Trash List -->
+          <div class="pt-3 border-t space-y-3" style="border-color: var(--border-subtle);">
+            <div class="flex items-center justify-between">
+              <p class="text-xs font-semibold text-sub">
+                Recently Deleted (<span id="trashCount">0</span>)
+              </p>
+              <button id="emptyTrashBtn" type="button" class="text-[11px] font-semibold text-rose-400 hover:underline">
+                Empty Trash
+              </button>
+            </div>
+            <div id="trashList" class="space-y-2">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Version & Legal Info Card -->
+        <div class="app-surface rounded-2xl px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-semibold text-sub">Version</p>
+            <p class="text-xs text-dim mt-0.5">NOTES Sticky Notes — Web &amp; PWA App</p>
+            <div class="flex flex-wrap items-center gap-3 mt-2 text-xs">
+              <a href="./html/privacy.html" class="font-semibold hover:underline" style="color: var(--accent);">Privacy
+                Policy</a>
+              <span class="text-dim">&middot;</span>
+              <a href="./html/terms.html" class="font-semibold hover:underline" style="color: var(--accent);">Terms of
+                Service</a>
+            </div>
+          </div>
+          <span class="rounded-full px-3 py-1 text-xs font-bold"
+            style="background: var(--accent-soft); color: var(--accent);">
+            v2.0.0
+          </span>
+        </div>
+      </section>
+
+    </main>
+  </div> <!-- End App Shell -->
+
+  <!-- ==================== MOBILE BOTTOM NAVIGATION (< md) ==================== -->
+  <nav aria-label="Mobile Navigation"
+    class="md:hidden fixed bottom-0 inset-x-0 z-40 pointer-events-none flex justify-center">
+    <div class="app-bottom-nav pointer-events-auto w-full px-4 h-16 grid grid-cols-[1fr_auto_1fr] items-center">
+      <!-- Left: Home & Folders -->
+      <div class="flex items-center justify-around">
+        <button type="button" data-tab="home"
+          class="nav-btn active flex flex-col items-center justify-center gap-1 px-3 py-1" aria-label="Home">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5" />
+            <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" />
+            <path d="M9.5 21v-6h5v6" />
+          </svg>
+          <span class="text-[11px] font-semibold">Home</span>
+        </button>
+
+        <button type="button" data-tab="folders"
+          class="nav-btn flex flex-col items-center justify-center gap-1 px-3 py-1" aria-label="Folders">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" />
+          </svg>
+          <span class="text-[11px] font-semibold">Folders</span>
+        </button>
+      </div>
+
+      <!-- Center: Plus Icon -->
+      <div class="flex items-center justify-center -mt-7">
+        <button id="openCreateModalBtn" type="button"
+          class="fab-plus h-14 w-14 rounded-full flex items-center justify-center" aria-label="Create New Note"
+          title="Create a New Note (Shortcut: N)">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14" />
+            <path d="M5 12h14" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Right: Calendar & Profile -->
+      <div class="flex items-center justify-around">
+        <button type="button" data-tab="calendar"
+          class="nav-btn flex flex-col items-center justify-center gap-1 px-3 py-1" aria-label="Calendar">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <path d="M16 2v4" />
+            <path d="M8 2v4" />
+            <path d="M3 10h18" />
+          </svg>
+          <span class="text-[11px] font-semibold">Calendar</span>
+        </button>
+
+        <button type="button" data-tab="profile"
+          class="nav-btn flex flex-col items-center justify-center gap-1 px-3 py-1" aria-label="Profile">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
+          </svg>
+          <span class="text-[11px] font-semibold">Profile</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ==================== CREATE / EDIT NOTE MODAL ==================== -->
+  <div id="noteModal"
+    class="modal-backdrop fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4" role="dialog"
+    aria-modal="true" aria-labelledby="modalTitle">
+    <div
+      class="app-surface w-full sm:max-w-lg max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 id="modalTitle" class="text-lg font-bold text-main">Create a New Note</h2>
+        <button id="closeModalBtn" type="button"
+          class="app-surface-elevated h-8 w-8 rounded-full flex items-center justify-center text-sub hover:text-main"
+          aria-label="Close">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="noteForm" class="space-y-4">
+        <input id="noteIdInput" type="hidden" />
+
+        <!-- Title -->
+        <div>
+          <label for="noteTitleInput" class="block text-xs font-semibold text-sub mb-1.5">Note Title</label>
+          <input id="noteTitleInput" type="text" required maxlength="80"
+            placeholder="e.g., Launch Checklist or Meeting Notes"
+            class="app-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+
+        <!-- Custom Innovative Date & Time Picker -->
+        <div class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Date Trigger -->
+            <div>
+              <label class="block text-xs font-semibold text-sub mb-1.5">Date</label>
+              <input id="noteDateInput" type="hidden" required />
+              <button id="datePickerTrigger" type="button"
+                class="app-input w-full rounded-xl px-3.5 py-2.5 text-sm flex items-center justify-between gap-2 text-left hover:border-cyan-400/50 transition"
+                aria-expanded="false" aria-controls="customDatePickerPanel">
+                <span class="inline-flex items-center gap-2 min-w-0">
+                  <svg class="w-4 h-4 shrink-0" style="color: var(--accent);" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="4" width="18" height="18" rx="2" />
+                    <path d="M16 2v4M8 2v4M3 10h18" />
+                  </svg>
+                  <span id="datePickerDisplay" class="truncate font-medium text-main">Select date</span>
+                </span>
+                <svg id="datePickerChevron" class="w-4 h-4 text-dim shrink-0 transition-transform duration-200"
+                  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- Custom Innovative Time Trigger -->
+            <div>
+              <label class="block text-xs font-semibold text-sub mb-1.5">Reminder Time (Optional)</label>
+              <input id="noteTimeInput" type="hidden" />
+              <div class="relative flex items-center">
+                <button id="timePickerTrigger" type="button"
+                  class="app-input w-full rounded-xl px-3.5 py-2.5 text-sm flex items-center justify-between gap-2 text-left hover:border-cyan-400/50 transition"
+                  aria-expanded="false" aria-controls="customTimePickerPanel">
+                  <span class="inline-flex items-center gap-2 min-w-0">
+                    <svg class="w-4 h-4 shrink-0" style="color: var(--accent);" viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M12 7v5l3 2" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    <span id="timePickerDisplay" class="truncate font-medium text-dim">No reminder</span>
+                  </span>
+                  <svg id="timePickerChevron" class="w-4 h-4 text-dim shrink-0 transition-transform duration-200"
+                    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Innovative Smart Schedule Bento Cards (Dynamic Dates) -->
+          <div id="quickDateBento" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <!-- Dynamically rendered with real dates by script.js -->
+          </div>
+
+          <!-- Expandable Innovative Theme-Matched Calendar Panel -->
+          <div id="customDatePickerPanel" class="hidden custom-picker-panel rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <button id="dpModeToggleBtn" type="button"
+                class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-sm font-bold text-main hover:bg-white/5 transition"
+                title="Switch between Days and Months view">
+                <span id="dpMonthYearLabel">December 2026</span>
+                <svg class="w-3.5 h-3.5 text-sub" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2.2">
+                  <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+
+              <div class="flex items-center gap-1.5">
+                <button id="dpPrevBtn" type="button"
+                  class="app-surface-elevated h-8 w-8 rounded-lg flex items-center justify-center text-sub hover:text-main transition"
+                  aria-label="Previous">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+                <button id="dpNextBtn" type="button"
+                  class="app-surface-elevated h-8 w-8 rounded-lg flex items-center justify-center text-sub hover:text-main transition"
+                  aria-label="Next">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div id="dpDaysView" class="space-y-2">
+              <div class="grid grid-cols-7 text-center text-[10px] font-bold uppercase tracking-wider text-dim">
+                <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+              </div>
+              <div id="dpDaysGrid" class="grid grid-cols-7 gap-1"></div>
+            </div>
+
+            <div id="dpMonthsView" class="hidden grid grid-cols-3 gap-2"></div>
+
+            <div class="flex items-center justify-between pt-2 border-t text-[11px]"
+              style="border-color: var(--border-subtle);">
+              <span class="inline-flex items-center gap-1.5 text-dim">
+                <span class="cal-dot h-1.5 w-1.5 rounded-full inline-block"></span>
+                Has existing notes
+              </span>
+              <div class="flex items-center gap-3">
+                <button id="dpTodayBtn" type="button" class="font-semibold hover:underline"
+                  style="color: var(--accent);">Today</button>
+                <button id="dpDoneBtn" type="button" class="font-semibold text-sub hover:text-main">Done</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Expandable Innovative Theme-Matched Time Picker Panel -->
+          <div id="customTimePickerPanel" class="hidden custom-picker-panel rounded-2xl p-4 space-y-3.5">
+            <!-- Digital Readout + AM/PM Segmented Switch -->
+            <div class="flex items-center justify-between gap-3 pb-2.5 border-b"
+              style="border-color: var(--border-subtle);">
+              <div class="flex items-baseline gap-1.5">
+                <span id="tpDigitalHour" class="tp-digital text-2xl font-extrabold text-main">09</span>
+                <span class="text-xl font-bold text-dim">:</span>
+                <span id="tpDigitalMin" class="tp-digital text-2xl font-extrabold text-main">00</span>
+                <span id="tpDigitalPeriod" class="text-xs font-extrabold uppercase ml-1"
+                  style="color: var(--accent);">AM</span>
+              </div>
+
+              <div class="app-surface-elevated rounded-xl p-1 inline-flex items-center gap-1">
+                <button id="tpAmBtn" type="button"
+                  class="mode-btn active rounded-lg px-3 py-1 text-xs font-bold">AM</button>
+                <button id="tpPmBtn" type="button" class="mode-btn rounded-lg px-3 py-1 text-xs font-bold">PM</button>
+              </div>
+            </div>
+
+            <!-- Smart Time Presets -->
+            <div class="grid grid-cols-4 gap-1.5">
+              <button type="button" data-tp-preset="09:00"
+                class="tp-cell rounded-lg py-1.5 text-[11px] font-semibold">Morning</button>
+              <button type="button" data-tp-preset="12:00"
+                class="tp-cell rounded-lg py-1.5 text-[11px] font-semibold">Noon</button>
+              <button type="button" data-tp-preset="18:00"
+                class="tp-cell rounded-lg py-1.5 text-[11px] font-semibold">Evening</button>
+              <button type="button" data-tp-preset="21:00"
+                class="tp-cell rounded-lg py-1.5 text-[11px] font-semibold">Night</button>
+            </div>
+
+            <!-- Hour & Minute Interactive Grids -->
+            <div class="space-y-2.5">
+              <div>
+                <p class="text-[10px] font-bold uppercase tracking-wider text-dim mb-1.5">Hour</p>
+                <div id="tpHoursGrid" class="grid grid-cols-6 gap-1.5"></div>
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <p class="text-[10px] font-bold uppercase tracking-wider text-dim">Minute</p>
+                  <div class="flex items-center gap-1">
+                    <button id="tpMinMinusBtn" type="button"
+                      class="app-surface-elevated rounded-md px-2 py-0.5 text-[10px] font-bold text-sub hover:text-main">-1m</button>
+                    <button id="tpMinPlusBtn" type="button"
+                      class="app-surface-elevated rounded-md px-2 py-0.5 text-[10px] font-bold text-sub hover:text-main">+1m</button>
+                  </div>
+                </div>
+                <div id="tpMinutesGrid" class="grid grid-cols-6 gap-1.5"></div>
+              </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="flex items-center justify-between pt-2 border-t text-[11px]"
+              style="border-color: var(--border-subtle);">
+              <button id="tpClearBtn" type="button" class="font-semibold text-rose-400 hover:underline">Clear
+                Time</button>
+              <button id="tpDoneBtn" type="button" class="btn-accent rounded-lg px-3.5 py-1 text-xs">Set Time</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Note Type (Sticky Text vs Checklist) + Voice Capture + Image Reviewer Scanner -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="app-surface-elevated rounded-xl p-1 inline-flex items-center gap-1">
+            <button id="typeTextBtn" type="button" class="mode-btn active rounded-lg px-3 py-1 text-xs font-semibold">
+              Sticky Text
+            </button>
+            <button id="typeChecklistBtn" type="button" class="mode-btn rounded-lg px-3 py-1 text-xs font-semibold">
+              Checklist
+            </button>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button id="toggleOcrPanelBtn" type="button"
+              class="app-surface-elevated rounded-xl px-3 py-1.5 text-xs font-semibold text-sub hover:text-main inline-flex items-center gap-1.5 transition"
+              title="Scan up to 10 images to generate a study reviewer">
+              <svg class="w-3.5 h-3.5" style="color: var(--accent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <circle cx="8.5" cy="10.5" r="1.5" />
+                <path d="M21 15l-5-5L5 19" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>Scan Reviewer</span>
+            </button>
+
+            <button id="voiceCaptureBtn" type="button"
+              class="app-surface-elevated rounded-xl px-3 py-1.5 text-xs font-semibold text-sub hover:text-main inline-flex items-center gap-1.5 transition"
+              title="Dictate note with your microphone">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="2" width="6" height="12" rx="3" />
+                <path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8" stroke-linecap="round" />
+              </svg>
+              <span id="voiceBtnLabel">Voice</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Multi-Image OCR Scanner -> Auto Reviewer Panel (Max 10 Images) -->
+        <div id="ocrPanel" class="hidden app-surface-elevated rounded-2xl p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold text-main">Image-to-Reviewer Scanner</p>
+              <p class="text-[10px] text-dim">Upload up to 10 photos/screenshots of notes to auto-create a reviewer.</p>
+            </div>
+            <span id="ocrCountBadge" class="count-badge-gray rounded-full px-2.5 py-0.5 text-[10px] font-bold">0 / 10</span>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="app-surface rounded-xl px-3 py-1.5 text-xs font-semibold text-main cursor-pointer inline-flex items-center gap-1.5 hover:border-cyan-400/50 transition">
+              <svg class="w-3.5 h-3.5" style="color: var(--accent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M12 5v14M5 12h14" stroke-linecap="round" />
+              </svg>
+              Add Images (Max 10)
+              <input id="ocrImageInput" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" />
+            </label>
+
+            <div class="flex items-center gap-2">
+              <select id="ocrFormatSelect" class="app-input rounded-xl px-2.5 py-1.5 text-[11px] font-semibold">
+                <option value="reviewer">Structured Study Reviewer</option>
+                <option value="checklist">Study Checklist</option>
+                <option value="peer-report">Peer Review Report</option>
+                <option value="peer-checklist">Peer Review Checklist</option>
+              </select>
+              <button id="ocrClearBtn" type="button" class="hidden text-[11px] font-semibold text-rose-400 hover:underline">
+                Clear
+              </button>
+            </div>
+          </div>
+
+          <!-- Selected Image Thumbnails Grid -->
+          <div id="ocrThumbsGrid" class="hidden grid grid-cols-5 gap-2"></div>
+
+          <!-- Progress Bar -->
+          <div id="ocrProgressWrap" class="hidden space-y-1.5">
+            <div class="flex items-center justify-between text-[11px] font-semibold text-sub">
+              <span id="ocrStatusText">Preparing scanner...</span>
+              <span id="ocrPercentText">0%</span>
+            </div>
+            <div class="progress-track h-1.5 w-full rounded-full overflow-hidden">
+              <div id="ocrProgressFill" class="progress-fill h-full rounded-full" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <button id="ocrScanRunBtn" type="button" disabled
+            class="btn-accent w-full rounded-xl py-2 text-xs disabled:opacity-40 disabled:cursor-not-allowed">
+            Scan &amp; Create Reviewer
+          </button>
+        </div>
+
+        <!-- Text Content Area -->
+        <div id="textEditorWrap">
+          <label for="noteContentInput" class="block text-xs font-semibold text-sub mb-1.5">Sticky Note Details</label>
+          <textarea id="noteContentInput" rows="4" placeholder="Write or speak your sticky note here..."
+            class="app-input w-full rounded-xl px-3.5 py-2.5 text-sm resize-none"></textarea>
+        </div>
+
+        <!-- Checklist Editor Area -->
+        <div id="checklistEditorWrap" class="hidden space-y-2.5">
+          <label class="block text-xs font-semibold text-sub">Checklist Items</label>
+          <div id="modalChecklistItems" class="space-y-2 max-h-40 overflow-y-auto pr-1"></div>
+          <div class="flex items-center gap-2">
+            <input id="newChecklistItemInput" type="text" placeholder="Add a task and press Enter..."
+              class="app-input flex-1 rounded-xl px-3 py-2 text-xs" />
+            <button id="addChecklistItemBtn" type="button"
+              class="app-surface-elevated rounded-xl px-3 py-2 text-xs font-semibold text-main">
+              Add
+            </button>
+          </div>
+        </div>
+
+        <!-- Folder Selector (No # Hashtags) -->
+        <div>
+          <label for="noteFolderSelect" class="block text-xs font-semibold text-sub mb-1.5">Folder</label>
+          <select id="noteFolderSelect" class="app-input w-full rounded-xl px-3.5 py-2.5 text-sm">
+            <!-- Populated dynamically with created folders -->
+          </select>
+        </div>
+
+        <!-- Sticky Color Customizer (Plain / Gradient + Custom Hex Pickers) -->
+        <div class="app-surface-elevated rounded-2xl p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold text-main">Sticky Color</span>
+            <div class="app-surface rounded-xl p-0.5 inline-flex items-center gap-1" role="group"
+              aria-label="Color Style">
+              <button id="colorModePlainBtn" type="button"
+                class="mode-btn active rounded-lg px-2.5 py-1 text-[11px] font-semibold">
+                Plain
+              </button>
+              <button id="colorModeGradBtn" type="button"
+                class="mode-btn rounded-lg px-2.5 py-1 text-[11px] font-semibold">
+                Gradient
+              </button>
+            </div>
+          </div>
+
+          <!-- Preset Swatches Grid (8 Plain or 8 Gradient) -->
+          <div id="colorPickerGroup" class="grid grid-cols-8 gap-2">
+            <!-- Rendered dynamically by script.js -->
+          </div>
+
+          <!-- Custom Color Pickers + Live Preview -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t"
+            style="border-color: var(--border-subtle);">
+            <div class="flex items-center gap-2">
+              <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-sub cursor-pointer">
+                <span>Custom</span>
+                <input id="customColor1" type="color" value="#00d4ff"
+                  class="h-6 w-7 rounded cursor-pointer border-0 bg-transparent p-0" title="Primary color" />
+              </label>
+              <label id="customColor2Wrap"
+                class="hidden inline-flex items-center gap-1.5 text-[11px] font-semibold text-sub cursor-pointer">
+                <span>&rarr;</span>
+                <input id="customColor2" type="color" value="#a855f7"
+                  class="h-6 w-7 rounded cursor-pointer border-0 bg-transparent p-0" title="Second gradient color" />
+              </label>
+            </div>
+            <div id="stickyColorPreview"
+              class="h-6 w-24 rounded-lg border text-[10px] font-bold flex items-center justify-center text-main"
+              style="border-color: var(--border-strong);">
+              Preview
+            </div>
+          </div>
+        </div>
+
+        <!-- Innovative Privacy Lock Switch + Enter/Confirm PIN Password Panel -->
+        <div class="space-y-2.5">
+          <div class="flex justify-end">
+            <button id="lockPinToggleBtn" type="button" role="switch" aria-checked="false"
+              class="lock-toggle-card w-full sm:w-auto rounded-xl px-3.5 py-2.5 flex items-center justify-between sm:justify-start gap-3 text-left">
+              <div class="flex items-center gap-3">
+                <span id="lockPinIconWrap" class="h-7 w-7 rounded-lg flex items-center justify-center text-dim"
+                  style="background: rgba(255,255,255,0.06);">
+                  <svg id="lockPinIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2">
+                    <rect x="4" y="11" width="16" height="10" rx="2" />
+                    <path id="lockShacklePath" d="M8 11V7a4 4 0 0 1 7.4-2" stroke-linecap="round" />
+                  </svg>
+                </span>
+                <div class="leading-tight">
+                  <p class="text-xs font-bold text-main">PIN Privacy</p>
+                  <p id="lockPinStatusLabel" class="text-[10px] text-dim">Unlocked</p>
+                </div>
+              </div>
+              <span id="lockPinSwitchPill" class="toggle-switch pointer-events-none ml-1"></span>
+            </button>
+          </div>
+
+          <!-- Inline PIN Password & Confirm Password Fields (shown when PIN Privacy is ON) -->
+          <div id="modalPinSetupWrap" class="hidden app-surface-elevated rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <p class="text-xs font-bold text-main">Set PIN Password</p>
+              <span id="modalPinHint" class="text-[10px] text-dim">Min 4 characters</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="modalPinInput" class="block text-[11px] font-semibold text-sub mb-1">Enter Password /
+                  PIN</label>
+                <input id="modalPinInput" type="password" autocomplete="new-password" maxlength="16"
+                  placeholder="Enter PIN password" class="app-input w-full rounded-xl px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label for="modalPinConfirmInput" class="block text-[11px] font-semibold text-sub mb-1">Confirm Password
+                  / PIN</label>
+                <input id="modalPinConfirmInput" type="password" autocomplete="new-password" maxlength="16"
+                  placeholder="Confirm PIN password" class="app-input w-full rounded-xl px-3 py-2 text-xs" />
+              </div>
+            </div>
+            <p id="modalPinError" class="hidden text-xs text-rose-400 font-medium"></p>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button id="cancelModalBtn" type="button"
+            class="app-surface-elevated rounded-xl px-4 py-2.5 text-xs font-semibold text-sub hover:text-main">
+            Cancel
+          </button>
+          <button id="saveNoteBtn" type="submit" class="btn-accent rounded-xl px-5 py-2.5 text-xs">
+            Save Note
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== PIN UNLOCK MODAL ==================== -->
+  <div id="pinModal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center p-4" role="dialog"
+    aria-modal="true">
+    <div class="app-surface w-full max-w-xs rounded-2xl p-6 space-y-4 text-center">
+      <div class="mx-auto h-11 w-11 rounded-2xl flex items-center justify-center"
+        style="background: var(--accent-soft); color: var(--accent);">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="4" y="11" width="16" height="10" rx="2" />
+          <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+        </svg>
+      </div>
+      <div>
+        <h3 class="text-base font-bold text-main">Unlock Private Note</h3>
+        <p class="text-xs text-dim mt-0.5">Enter your PIN password</p>
+      </div>
+      <form id="pinUnlockForm" class="space-y-3">
+        <input id="pinUnlockInput" type="password" autocomplete="off" maxlength="16" required placeholder="••••"
+          class="app-input w-full rounded-xl px-4 py-3 text-center text-base tracking-[0.3em] font-bold" />
+        <p id="pinErrorMsg" class="hidden text-xs text-rose-400 font-medium">Incorrect PIN. Try again.</p>
+        <div class="flex items-center gap-2 pt-1">
+          <button id="cancelPinBtn" type="button"
+            class="app-surface-elevated flex-1 rounded-xl py-2.5 text-xs font-semibold text-sub">
+            Cancel
+          </button>
+          <button type="submit" class="btn-accent flex-1 rounded-xl py-2.5 text-xs">
+            Unlock
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== NOTE REALTIME PREVIEW & EDIT POPUP MODAL ==================== -->
+  <div id="noteViewModal"
+    class="modal-backdrop fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4" role="dialog"
+    aria-modal="true" aria-labelledby="viewNoteTitleInput">
+    <div id="noteViewCard"
+      class="sticky-card w-full sm:max-w-lg max-h-[88vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl p-5 sm:p-6 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0 flex-1 space-y-1.5">
+          <div id="viewNoteBadges" class="flex flex-wrap items-center gap-1.5"></div>
+          <input
+            id="viewNoteTitleInput"
+            type="text"
+            maxlength="100"
+            placeholder="Note title..."
+            class="w-full bg-transparent border-0 p-0 text-xl font-extrabold text-main focus:outline-none focus:ring-0 placeholder:opacity-50"
+          />
+          <p id="viewNoteMeta" class="text-xs text-dim font-medium"></p>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="viewNoteOptionsBtn" type="button"
+            class="app-surface-elevated h-8 w-8 rounded-full flex items-center justify-center text-sub hover:text-main"
+            title="Date, Folder, Color &amp; PIN Options" aria-label="Note Options">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+          </button>
+          <button id="closeNoteViewBtn" type="button"
+            class="app-surface-elevated h-8 w-8 rounded-full flex items-center justify-center text-sub hover:text-main"
+            aria-label="Close Note View">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="viewNoteBody" class="pt-3 border-t min-h-[120px]"
+        style="border-color: var(--border-subtle);"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t"
+        style="border-color: var(--border-subtle);">
+        <div class="flex items-center gap-2">
+          <button id="viewNotePinBtn" type="button"
+            class="app-surface-elevated rounded-xl px-3 py-2 text-xs font-semibold text-sub hover:text-main transition">
+            Pin
+          </button>
+          <button id="viewNoteDeleteBtn" type="button"
+            class="rounded-xl px-3 py-2 text-xs font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/35 hover:bg-rose-500/25 transition">
+            Delete
+          </button>
+        </div>
+        <span id="viewSaveStatus" class="text-[11px] font-semibold text-dim">Click text to edit &middot; Auto-saved</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ENCRYPTED BACKUP PASSPHRASE MODAL ==================== -->
+  <div id="backupCryptoModal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center p-4"
+    role="dialog" aria-modal="true" aria-labelledby="backupCryptoTitle">
+    <div class="app-surface w-full max-w-sm rounded-2xl p-6 space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="h-11 w-11 rounded-2xl flex items-center justify-center shrink-0"
+          style="background: var(--accent-soft); color: var(--accent);">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 3l7 4v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V7l7-4z" stroke-linecap="round" stroke-linejoin="round" />
+            <rect x="9" y="11" width="6" height="5" rx="1" />
+            <path d="M10.5 11V9.5a1.5 1.5 0 0 1 3 0V11" />
+          </svg>
+        </div>
+        <div>
+          <h3 id="backupCryptoTitle" class="text-base font-bold text-main">Encrypt Backup</h3>
+          <p id="backupCryptoDesc" class="text-xs text-dim mt-0.5">Protect your local storage export with AES-256-GCM.
+          </p>
+        </div>
+      </div>
+
+      <form id="backupCryptoForm" class="space-y-3">
+        <div>
+          <label for="backupPassphraseInput" class="block text-xs font-semibold text-sub mb-1.5">Backup
+            Passphrase</label>
+          <input id="backupPassphraseInput" type="password" autocomplete="new-password" minlength="6" required
+            placeholder="Enter at least 6 characters..." class="app-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <p id="backupCryptoError" class="hidden text-xs text-rose-400 font-medium"></p>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button id="cancelBackupCryptoBtn" type="button"
+            class="app-surface-elevated rounded-xl px-4 py-2 text-xs font-semibold text-sub hover:text-main">
+            Cancel
+          </button>
+          <button id="confirmBackupCryptoBtn" type="submit" class="btn-accent rounded-xl px-5 py-2 text-xs">
+            Encrypt &amp; Download
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 3-STEP WELCOME ONBOARDING MODAL ==================== -->
+  <div id="welcomeModal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center p-4" role="dialog"
+    aria-modal="true" aria-labelledby="welcomeHeadline">
+    <div id="welcomeCard" class="app-surface w-full max-w-md rounded-3xl p-6 sm:p-7 space-y-5 relative overflow-hidden">
+      <!-- Step Progress Dots -->
+      <div class="flex items-center justify-center gap-2">
+        <span id="welcomeDot1" class="h-1.5 w-7 rounded-full transition-all" style="background: var(--accent);"></span>
+        <span id="welcomeDot2" class="h-1.5 w-2.5 rounded-full transition-all bg-white/15"></span>
+        <span id="welcomeDot3" class="h-1.5 w-2.5 rounded-full transition-all bg-white/15"></span>
+      </div>
+
+      <!-- STEP 1: Welcome Introduction -->
+      <div id="welcomeStep1" class="space-y-5 text-center">
+        <div class="mx-auto h-16 w-16 rounded-2xl flex items-center justify-center text-2xl font-extrabold"
+          style="background: var(--accent-soft); color: var(--accent); border: 1px solid var(--border-strong); box-shadow: var(--accent-glow);">
+          N
+        </div>
+        <div class="space-y-1.5">
+          <h2 id="welcomeHeadline" class="text-2xl font-extrabold text-main">Welcome to NOTES</h2>
+          <p class="text-sm text-sub">
+            Your fast, offline-ready sticky notes workspace for both Web and Mobile.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 text-left">
+          <div class="app-surface-elevated rounded-xl p-3">
+            <p class="text-xs font-bold text-main">Sticky &amp; Folders</p>
+            <p class="text-[11px] text-dim mt-0.5">Organize notes, checklists &amp; voice captures.</p>
+          </div>
+          <div class="app-surface-elevated rounded-xl p-3">
+            <p class="text-xs font-bold text-main">Smart Calendar</p>
+            <p class="text-[11px] text-dim mt-0.5">See exact notes &amp; alerts per date.</p>
+          </div>
+          <div class="app-surface-elevated rounded-xl p-3">
+            <p class="text-xs font-bold text-main">7 Cool &amp; Cute Themes</p>
+            <p class="text-[11px] text-dim mt-0.5">Neon Blue, Rose Blossom, Emerald &amp; more.</p>
+          </div>
+          <div class="app-surface-elevated rounded-xl p-3">
+            <p class="text-xs font-bold text-main">Private &amp; Offline</p>
+            <p class="text-[11px] text-dim mt-0.5">PIN lock &amp; AES-256 local backups.</p>
+          </div>
+        </div>
+
+        <button id="welcomeNextBtn" type="button"
+          class="btn-accent w-full rounded-xl py-3 text-sm inline-flex items-center justify-center gap-2">
+          <span>Next</span>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <path d="M5 12h14m-6-6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- STEP 2: Enter Name & Email (Auto-fills Profile) -->
+      <div id="welcomeStep2" class="hidden space-y-4">
+        <div class="text-center space-y-1">
+          <h2 class="text-xl font-extrabold text-main">Create Your Profile</h2>
+          <p class="text-xs text-sub">Enter your name and email — we'll automatically set up your Profile for you.</p>
+        </div>
+
+        <form id="welcomeProfileForm" class="space-y-3.5">
+          <div>
+            <label for="onboardNameInput" class="block text-xs font-semibold text-sub mb-1.5">Your Name</label>
+            <input id="onboardNameInput" type="text" required maxlength="60" placeholder="Enter your full name"
+              class="app-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+
+          <div>
+            <label for="onboardEmailInput" class="block text-xs font-semibold text-sub mb-1.5">Your Email</label>
+            <input id="onboardEmailInput" type="email" required maxlength="100" placeholder="you@example.com"
+              class="app-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+
+          <div>
+            <p class="text-xs font-semibold text-sub mb-2">Pick a Quick Avatar (Optional)</p>
+            <div id="onboardQuickAvatars" class="grid grid-cols-5 gap-2">
+              <!-- Populated dynamically from the 15 interactive profiles -->
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2.5 pt-2">
+            <button id="welcomeBackBtn" type="button"
+              class="app-surface-elevated rounded-xl px-4 py-2.5 text-xs font-semibold text-sub hover:text-main">
+              Back
+            </button>
+            <button id="welcomeDoneBtn" type="submit" class="btn-accent flex-1 rounded-xl py-2.5 text-sm">
+              Done
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- STEP 3: Congratulations with Shine Animation -->
+      <div id="welcomeStep3" class="hidden space-y-5 text-center py-2 relative">
+        <!-- Animated Sparkles -->
+        <span class="sparkle-dot h-2.5 w-2.5 top-2 left-8" style="animation-delay: 0s;"></span>
+        <span class="sparkle-dot h-2 w-2 top-6 right-10" style="animation-delay: 0.5s;"></span>
+        <span class="sparkle-dot h-3 w-3 bottom-24 left-6" style="animation-delay: 0.9s;"></span>
+        <span class="sparkle-dot h-2 w-2 bottom-28 right-8" style="animation-delay: 1.3s;"></span>
+
+        <div class="congrats-badge-glow mx-auto h-20 w-20 rounded-3xl flex items-center justify-center text-4xl"
+          style="background: var(--accent-soft); border: 2px solid var(--accent);">
+          🎉
+        </div>
+
+        <div class="space-y-1.5">
+          <p class="text-xs font-extrabold uppercase tracking-widest" style="color: var(--accent);">Congratulations!</p>
+          <h2 id="congratsNameTitle" class="text-2xl font-extrabold text-main">Welcome aboard!</h2>
+          <p class="text-xs text-sub max-w-xs mx-auto">
+            Your profile has been automatically saved and synced to your Profile tab.
+          </p>
+        </div>
+
+        <div class="app-surface-elevated rounded-2xl p-3.5 text-left flex items-center gap-3">
+          <div id="congratsAvatarPreview"
+            class="h-11 w-11 rounded-xl flex items-center justify-center text-lg font-extrabold shrink-0"
+            style="background: var(--accent-soft); color: var(--accent);">
+            ✨
+          </div>
+          <div class="min-w-0">
+            <p id="congratsProfileName" class="text-sm font-bold text-main truncate">User</p>
+            <p id="congratsProfileEmail" class="text-xs text-sub truncate">user@example.com</p>
+          </div>
+          <span
+            class="ml-auto rounded-full px-2.5 py-0.5 text-[10px] font-bold bg-emerald-500/20 text-emerald-400">Saved
+            ✓</span>
+        </div>
+
+        <button id="welcomeFinishBtn" type="button" class="btn-accent w-full rounded-xl py-3 text-sm">
+          Start Using NOTES &rarr;
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION (With Optional Undo) ==================== -->
+  <div id="toast"
+    class="fixed top-20 right-4 z-50 hidden app-surface rounded-xl px-4 py-2.5 text-xs font-semibold text-main shadow-xl items-center gap-3"
+    style="border-color: var(--accent);">
+    <span id="toastMessage"></span>
+    <button id="toastUndoBtn" type="button" class="hidden font-bold underline" style="color: var(--accent);">
+      Undo
+    </button>
+  </div>
+
+  <script src="./js/script.js"></script>
+</body>
+
+</html>

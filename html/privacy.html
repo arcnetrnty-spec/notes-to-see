@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'"
+  />
+  <title>Privacy Policy — NOTES</title>
+  <link rel="icon" type="image/svg+xml" href="../images/icons/app-icon.svg" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../tailwind-css/style.css" />
+</head>
+<body class="min-h-screen antialiased">
+  <header class="app-header sticky top-0 z-30">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 h-16 flex items-center justify-between">
+      <a href="../index.html" class="inline-flex items-center gap-2 text-xs font-semibold text-sub hover:text-main transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        Back to NOTES
+      </a>
+      <span class="brand-title text-sm font-extrabold tracking-widest text-main">NOTES</span>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-4xl px-4 sm:px-6 py-8 sm:py-10 space-y-6">
+    <div class="app-surface rounded-2xl p-6 sm:p-8 space-y-6">
+      <div class="space-y-1.5 border-b pb-5" style="border-color: var(--border-subtle);">
+        <span class="inline-block rounded-full px-3 py-1 text-[11px] font-bold" style="background: var(--accent-soft); color: var(--accent);">
+          Legal &amp; Privacy
+        </span>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-main">Privacy Policy</h1>
+        <p class="text-xs text-dim">Effective Date: December 27, 2026 &middot; NOTES v2.0.0</p>
+      </div>
+
+      <section class="space-y-2">
+        <h2 class="text-base font-bold text-main">1. Local-First Privacy (Zero Data Collection)</h2>
+        <p class="text-sm text-sub leading-relaxed">
+          NOTES is designed as a 100% local-first web and PWA application. All sticky notes, checklists, folders, profile details, avatar photos, and preferences are stored exclusively in your browser's <code class="text-main">localStorage</code> on your own device. We do not operate a tracking server, collect personal analytics, sell user data, or display third-party advertisements.
+        </p>
+      </section>
+
+      <section class="space-y-2">
+        <h2 class="text-base font-bold text-main">2. Profile Photos &amp; EXIF Metadata Removal</h2>
+        <p class="text-sm text-sub leading-relaxed">
+          When you upload an avatar photo, NOTES validates the binary image signature locally, re-encodes the image onto an offscreen canvas to strip EXIF GPS location and camera metadata, and saves the sanitized image strictly to your device's local storage. Your photo is never transmitted to any external server.
+        </p>
+      </section>
+
+      <section class="space-y-2">
+        <h2 class="text-base font-bold text-main">3. Security PIN &amp; AES-256 Encrypted Backups</h2>
+        <p class="text-sm text-sub leading-relaxed">
+          Private note PINs are stored in hashed form rather than plaintext. When you export a secure backup, NOTES encrypts your data directly in your browser using <strong>AES-256-GCM</strong> with a key derived via <strong>PBKDF2-SHA256</strong> from your chosen passphrase. We cannot recover lost passphrases or forgotten PINs because your credentials never leave your device.
+        </p>
+      </section>
+
+      <section class="space-y-2">
+        <h2 class="text-base font-bold text-main">4. Optional Device Permissions</h2>
+        <ul class="list-disc pl-5 text-sm text-sub space-y-1.5 leading-relaxed">
+          <li><strong>Microphone (Voice Capture):</strong> Used only when you tap <em>Voice Capture</em> to dictate sticky notes using your browser's built-in Speech Recognition API.</li>
+          <li><strong>Notifications:</strong> Used only when you enable Deadline Alerts or Mobile Push Notifications to remind you of scheduled note deadlines.</li>
+        </ul>
+      </section>
+
+      <section class="space-y-2">
+        <h2 class="text-base font-bold text-main">5. Data Control &amp; Deletion</h2>
+        <p class="text-sm text-sub leading-relaxed">
+          You have complete control over your data at all times. You may export an encrypted backup, delete individual notes, empty the Trash, or clear your browser's site data to permanently erase everything stored by NOTES.
+        </p>
+      </section>
+
+      <div class="pt-4 border-t flex flex-wrap items-center justify-between gap-3 text-xs" style="border-color: var(--border-subtle);">
+        <a href="./terms.html" class="font-semibold hover:underline" style="color: var(--accent);">Read Terms of Service &rarr;</a>
+        <a href="../index.html" class="text-sub hover:text-main font-semibold">Return to App</a>
+      </div>
+    </div>
+  </main>
+
+  <script src="../js/theme-init.js"></script>
+</body>
+</html>

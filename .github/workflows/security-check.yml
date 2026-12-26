@@ -1,0 +1,33 @@
+name: Security & Integrity Check
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  security-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check JS syntax
+        run: |
+          node --check js/script.js
+          node --check sw.js
+
+      - name: Block committed secrets or backup files
+        run: |
+          if git ls-files | grep -E '(\.env|notes-backup-|notes-secure-backup-|\.(pem|key|cert)$)'; then
+            echo "ERROR: Sensitive file or backup detected in repository!"
+            exit 1
+          fi
+
+      - name: Scan for unsafe eval or ad scripts
+        run: |
+          if grep -rnE '(eval\(|document\.write\(|googlesyndication|doubleclick)' index.html js/ sw.js; then
+            echo "ERROR: Unsafe script or ad network reference detected!"
+            exit 1
+          fi
