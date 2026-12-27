@@ -1,4 +1,4 @@
-const CACHE_NAME = "notes-sticky-pwa-v6";
+const CACHE_NAME = "notes-sticky-pwa-v1.0.0";
 const LOCAL_ASSETS = [
   "./",
   "./index.html",
@@ -30,7 +30,6 @@ self.addEventListener("install", (event) => {
           await cache.put(TAILWIND_CDN_URL, res);
         }
       } catch {
-        // Fallback: no-cors opaque response (only if not redirected)
         try {
           const opaque = await fetch(new Request(TAILWIND_CDN_URL, { mode: "no-cors" }));
           if (opaque && opaque.type === "opaque") {
@@ -40,7 +39,13 @@ self.addEventListener("install", (event) => {
       }
     })
   );
-  self.skipWaiting();
+  // Wait for user to click "Update" in Settings before activating a new version
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener("activate", (event) => {
@@ -56,7 +61,13 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
 
-  // Network-first with safe cache fallback for Tailwind CDN (never serves redirected cache entries)
+  // Never cache version.json so update checks are always live
+  if (url.origin === self.location.origin && url.pathname.endsWith("/version.json")) {
+    event.respondWith(fetch(event.request, { cache: "no-store" }));
+    return;
+  }
+
+  // Network-first with safe cache fallback for Tailwind CDN
   if (url.origin === "https://cdn.tailwindcss.com") {
     event.respondWith(
       fetch(event.request)
@@ -74,21 +85,21 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Only handle same-origin local app assets
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for local app files (always fresh online, instant cache fallback offline)
+  // Cache-first for local app shell so user stays on current version until clicking Update
   event.respondWith(
-    fetch(event.request, { cache: "no-store" })
-      .then((response) => {
-        if (response && response.status === 200 && !response.redirected) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-        }
-        return response;
-      })
-      .catch(() =>
-        caches.match(event.request).then((cached) => cached || caches.match("./index.html"))
-      )
+    caches.match(event.request).then((cached) => {
+      if (cached) return cached;
+      return fetch(event.request)
+        .then((response) => {
+          if (response && response.status === 200 && !response.redirected) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match("./index.html"));
+    })
   );
 });

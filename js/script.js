@@ -7,6 +7,7 @@
 // Hashed PIN Storage, Input Sanitization & Vercel CSP Headers
 // =========================================================
 
+const APP_VERSION = "1.0.0";
 const ALLOWED_COLORS = new Set(["amber", "cyan", "rose", "violet", "emerald"]);
 
 // Expanded Sticky Note Palettes (8 Plain + 8 Gradients + Custom Hex)
@@ -494,6 +495,13 @@ const els = {
   trashCount: document.getElementById("trashCount"),
   trashList: document.getElementById("trashList"),
   emptyTrashBtn: document.getElementById("emptyTrashBtn"),
+  appVersionBadge: document.getElementById("appVersionBadge"),
+  updateStatusText: document.getElementById("updateStatusText"),
+  updateAppBtn: document.getElementById("updateAppBtn"),
+  updateBtnLabel: document.getElementById("updateBtnLabel"),
+  updateBtnDot: document.getElementById("updateBtnDot"),
+  sidebarUpdateDot: document.getElementById("sidebarUpdateDot"),
+  mobileUpdateDot: document.getElementById("mobileUpdateDot"),
 
   // Note Modal
   noteModal: document.getElementById("noteModal"),
@@ -649,25 +657,187 @@ const els = {
 };
 
 // =========================================================
-// 1. PWA Service Worker & Install Prompt
+// 1. PWA Service Worker, Manual Update Flow (v1.0.0+) & Install Prompt
 // =========================================================
 let deferredInstallPrompt = null;
+let swRegistration = null;
+let userTriggeredUpdate = false;
+
+const updateState = {
+  available: false,
+  latestVersion: APP_VERSION,
+  releaseNotes: "",
+  checking: false,
+};
+
+function compareSemver(a, b) {
+  const pa = String(a || "0.0.0").replace(/^v/, "").split(".").map(Number);
+  const pb = String(b || "0.0.0").replace(/^v/, "").split(".").map(Number);
+  for (let i = 0; i < 3; i++) {
+    const na = pa[i] || 0;
+    const nb = pb[i] || 0;
+    if (na > nb) return 1;
+    if (na < nb) return -1;
+  }
+  return 0;
+}
+
+function renderUpdateUI() {
+  if (els.appVersionBadge) els.appVersionBadge.textContent = `v${APP_VERSION}`;
+  const hasUpdate = updateState.available;
+
+  [els.updateBtnDot, els.sidebarUpdateDot, els.mobileUpdateDot].forEach((dot) => {
+    if (dot) dot.classList.toggle("hidden", !hasUpdate);
+  });
+
+  if (!els.updateAppBtn) return;
+
+  if (updateState.checking) {
+    els.updateBtnLabel.textContent = "Checking...";
+    els.updateAppBtn.disabled = true;
+  } else if (hasUpdate) {
+    els.updateAppBtn.disabled = false;
+    els.updateAppBtn.classList.add("btn-accent");
+    els.updateAppBtn.classList.remove("app-surface-elevated", "text-main");
+    els.updateBtnLabel.textContent = `Update to v${updateState.latestVersion}`;
+    els.updateStatusText.textContent = updateState.releaseNotes
+      ? `New update v${updateState.latestVersion} ready — ${updateState.releaseNotes}`
+      : `New update v${updateState.latestVersion} is ready to download.`;
+  } else {
+    els.updateAppBtn.disabled = false;
+    els.updateAppBtn.classList.remove("btn-accent");
+    els.updateAppBtn.classList.add("app-surface-elevated", "text-main");
+    els.updateBtnLabel.textContent = "Check for Updates";
+    els.updateStatusText.textContent = "You are on the latest version.";
+  }
+}
+
+async function checkForAppUpdate(manual = false) {
+  if (location.protocol !== "https:" && location.protocol !== "http:") {
+    if (manual) showToast("Update check works when hosted online (Vercel/HTTP).");
+    return;
+  }
+  if (!navigator.onLine) {
+    if (manual) showToast("You're offline — connect to check for updates.");
+    return;
+  }
+
+  updateState.checking = true;
+  renderUpdateUI();
+
+  try {
+    if (swRegistration) {
+      await swRegistration.update().catch(() => {});
+      if (swRegistration.waiting) {
+        updateState.available = true;
+      }
+    }
+
+    const res = await fetch(`./version.json?t=${Date.now()}`, { cache: "no-store" });
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.version && compareSemver(data.version, APP_VERSION) > 0) {
+        updateState.available = true;
+        updateState.latestVersion = data.version;
+        updateState.releaseNotes = data.notes || "";
+      } else if (!swRegistration?.waiting) {
+        updateState.available = false;
+        updateState.latestVersion = APP_VERSION;
+      }
+    }
+
+    if (manual) {
+      showToast(
+        updateState.available
+          ? `Update v${updateState.latestVersion} available! Click Update to download.`
+          : `NOTES v${APP_VERSION} is up to date!`
+      );
+    }
+  } catch {
+    if (manual) showToast("Could not check for updates right now.");
+  } finally {
+    updateState.checking = false;
+    renderUpdateUI();
+  }
+}
+
+async function applyAppUpdate() {
+  userTriggeredUpdate = true;
+  els.updateBtnLabel.textContent = "Downloading Update...";
+  els.updateAppBtn.disabled = true;
+  saveState();
+
+  try {
+    if (swRegistration && swRegistration.waiting) {
+      swRegistration.waiting.postMessage({ type: "SKIP_WAITING" });
+      return;
+    }
+    if ("caches" in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((k) => caches.delete(k)));
+    }
+    if (swRegistration) {
+      await swRegistration.update().catch(() => {});
+      if (swRegistration.waiting) {
+        swRegistration.waiting.postMessage({ type: "SKIP_WAITING" });
+        return;
+      }
+    }
+    window.location.reload();
+  } catch {
+    window.location.reload();
+  }
+}
+
+if (els.updateAppBtn) {
+  els.updateAppBtn.addEventListener("click", () => {
+    if (updateState.available) {
+      applyAppUpdate();
+    } else {
+      checkForAppUpdate(true);
+    }
+  });
+}
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
-  let swReloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (swReloaded) return;
-    swReloaded = true;
-    window.location.reload();
+    if (userTriggeredUpdate) {
+      window.location.reload();
+    }
   });
 
   window.addEventListener("load", () => {
     navigator.serviceWorker
       .register("./sw.js", { updateViaCache: "none" })
-      .then((reg) => reg.update().catch(() => {}))
+      .then((reg) => {
+        swRegistration = reg;
+        if (reg.waiting) {
+          updateState.available = true;
+          renderUpdateUI();
+        }
+        reg.addEventListener("updatefound", () => {
+          const installing = reg.installing;
+          if (!installing) return;
+          installing.addEventListener("statechange", () => {
+            if (installing.state === "installed" && navigator.serviceWorker.controller) {
+              updateState.available = true;
+              renderUpdateUI();
+              showToast("New update ready! Open Profile to update.");
+            }
+          });
+        });
+        checkForAppUpdate(false);
+      })
       .catch(() => {});
   });
+
+  // Periodic background check every 5 minutes when online
+  setInterval(() => {
+    if (navigator.onLine) checkForAppUpdate(false);
+  }, 5 * 60 * 1000);
 }
+
+renderUpdateUI();
 
 // Live Offline / Online Status Indicator
 function updateNetworkStatus(notify = false) {
