@@ -1,6 +1,6 @@
 {
-  "version": "1.0.0",
-  "notes": "NOTES v1.0.0 — Sticky Notes, Folders, Calendar, 7 Cool & Cute Themes, OCR Reviewer, PIN Lock & Offline PWA.",
+  "version": "1.0.1",
+  "notes": "Accurate 0-100% update progress, automatic update checks on mobile PWA resume, and uniform sticky card polish.",
   "assets": [
     "./index.html",
     "./manifest.json",

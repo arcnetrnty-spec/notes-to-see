@@ -7,7 +7,7 @@
 // Hashed PIN Storage, Input Sanitization & Vercel CSP Headers
 // =========================================================
 
-const APP_VERSION = "1.0.0";
+const APP_VERSION = "1.0.1";
 const ALLOWED_COLORS = new Set(["amber", "cyan", "rose", "violet", "emerald"]);
 
 // Expanded Sticky Note Palettes (8 Plain + 8 Gradients + Custom Hex)
@@ -852,16 +852,17 @@ async function applyAppUpdate() {
       });
 
       if (cache) {
-        await cache.put(assetUrl, response.clone());
+        const resolvedUrl = new URL(assetUrl, location.href).href;
+        await cache.put(resolvedUrl, response.clone());
         if (assetUrl === "./index.html") {
-          await cache.put("./", response.clone());
+          await cache.put(new URL("./", location.href).href, response.clone());
         }
       }
     }
 
-    setUpdateProgress(98, "Activating new version...");
+    setUpdateProgress(97, "Activating new version on this device...");
 
-    // Clean up older cache versions
+    // Clean up older cache versions so installed PWA loads fresh files
     if ("caches" in window) {
       const keys = await caches.keys();
       await Promise.all(
@@ -871,6 +872,19 @@ async function applyAppUpdate() {
 
     if (swRegistration) {
       await swRegistration.update().catch(() => {});
+      // If a new SW is still installing, wait briefly for it to finish installing
+      if (swRegistration.installing) {
+        await new Promise((resolve) => {
+          const worker = swRegistration.installing;
+          const timer = setTimeout(resolve, 4000);
+          worker.addEventListener("statechange", () => {
+            if (worker.state === "installed" || worker.state === "redundant") {
+              clearTimeout(timer);
+              resolve();
+            }
+          });
+        });
+      }
     }
 
     setUpdateProgress(100, `Update v${updateState.latestVersion} complete! Restarting...`);
@@ -933,9 +947,20 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       .catch(() => {});
   });
 
+  // Re-check for updates whenever an installed mobile/desktop PWA resumes or comes back online
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && navigator.onLine && !updateState.downloading) {
+      checkForAppUpdate(false);
+    }
+  });
+
+  window.addEventListener("online", () => {
+    if (!updateState.downloading) checkForAppUpdate(false);
+  });
+
   // Periodic background check every 5 minutes when online
   setInterval(() => {
-    if (navigator.onLine) checkForAppUpdate(false);
+    if (navigator.onLine && !updateState.downloading) checkForAppUpdate(false);
   }, 5 * 60 * 1000);
 }
 
