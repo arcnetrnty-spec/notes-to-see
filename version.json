@@ -1,4 +1,21 @@
 {
   "version": "1.0.0",
-  "notes": "NOTES v1.0.0 — Sticky Notes, Folders, Calendar, 7 Cool & Cute Themes, OCR Reviewer, PIN Lock & Offline PWA."
+  "notes": "NOTES v1.0.0 — Sticky Notes, Folders, Calendar, 7 Cool & Cute Themes, OCR Reviewer, PIN Lock & Offline PWA.",
+  "assets": [
+    "./index.html",
+    "./manifest.json",
+    "./tailwind-css/style.css",
+    "./js/script.js",
+    "./js/theme-init.js",
+    "./html/privacy.html",
+    "./html/terms.html",
+    "./images/icons/app-icon.svg",
+    "./images/icons/icon-192.png",
+    "./images/icons/icon-512.png",
+    "./images/icons/home.svg",
+    "./images/icons/folder.svg",
+    "./images/icons/plus.svg",
+    "./images/icons/calendar.svg",
+    "./images/icons/profile.svg"
+  ]
 }

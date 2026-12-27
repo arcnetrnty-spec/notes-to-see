@@ -947,6 +947,17 @@
             </button>
           </div>
 
+          <!-- Real-Time Accurate Update Download Progress -->
+          <div id="updateProgressWrap" class="hidden app-surface-elevated rounded-xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between gap-2 text-[11px] font-semibold">
+              <span id="updateProgressLabel" class="text-sub truncate">Preparing update...</span>
+              <span id="updateProgressPercent" class="font-extrabold shrink-0" style="color: var(--accent);">0%</span>
+            </div>
+            <div class="progress-track h-2 w-full rounded-full overflow-hidden">
+              <div id="updateProgressFill" class="progress-fill h-full rounded-full" style="width: 0%;"></div>
+            </div>
+          </div>
+
           <div class="pt-3 border-t flex flex-wrap items-center justify-between gap-2 text-xs" style="border-color: var(--border-subtle);">
             <p class="text-[11px] text-dim">NOTES Sticky Notes — Web &amp; PWA App</p>
             <div class="flex flex-wrap items-center gap-3">

@@ -500,6 +500,10 @@ const els = {
   updateAppBtn: document.getElementById("updateAppBtn"),
   updateBtnLabel: document.getElementById("updateBtnLabel"),
   updateBtnDot: document.getElementById("updateBtnDot"),
+  updateProgressWrap: document.getElementById("updateProgressWrap"),
+  updateProgressLabel: document.getElementById("updateProgressLabel"),
+  updateProgressPercent: document.getElementById("updateProgressPercent"),
+  updateProgressFill: document.getElementById("updateProgressFill"),
   sidebarUpdateDot: document.getElementById("sidebarUpdateDot"),
   mobileUpdateDot: document.getElementById("mobileUpdateDot"),
 
@@ -667,7 +671,9 @@ const updateState = {
   available: false,
   latestVersion: APP_VERSION,
   releaseNotes: "",
+  assets: [],
   checking: false,
+  downloading: false,
 };
 
 function compareSemver(a, b) {
@@ -736,6 +742,9 @@ async function checkForAppUpdate(manual = false) {
     const res = await fetch(`./version.json?t=${Date.now()}`, { cache: "no-store" });
     if (res.ok) {
       const data = await res.json();
+      if (Array.isArray(data?.assets)) {
+        updateState.assets = data.assets;
+      }
       if (data && data.version && compareSemver(data.version, APP_VERSION) > 0) {
         updateState.available = true;
         updateState.latestVersion = data.version;
@@ -761,31 +770,124 @@ async function checkForAppUpdate(manual = false) {
   }
 }
 
+function setUpdateProgress(percent, label) {
+  const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+  if (els.updateProgressWrap) els.updateProgressWrap.classList.remove("hidden");
+  if (els.updateProgressLabel && label) els.updateProgressLabel.textContent = label;
+  if (els.updateProgressPercent) els.updateProgressPercent.textContent = `${clamped}%`;
+  if (els.updateProgressFill) els.updateProgressFill.style.width = `${clamped}%`;
+  if (els.updateBtnLabel) els.updateBtnLabel.textContent = `Downloading ${clamped}%`;
+}
+
+async function fetchAssetWithProgress(url, onFraction) {
+  const res = await fetch(`${url}?v=${encodeURIComponent(updateState.latestVersion)}&t=${Date.now()}`, {
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`Failed to fetch ${url}`);
+
+  const totalBytes = Number(res.headers.get("content-length") || 0);
+  if (!res.body || !res.body.getReader) {
+    const blob = await res.blob();
+    onFraction(1);
+    return new Response(blob, {
+      status: res.status,
+      statusText: res.statusText,
+      headers: res.headers,
+    });
+  }
+
+  const reader = res.body.getReader();
+  const chunks = [];
+  let loadedBytes = 0;
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    loadedBytes += value.byteLength;
+    if (totalBytes > 0) {
+      onFraction(Math.min(0.98, loadedBytes / totalBytes));
+    }
+  }
+
+  onFraction(1);
+  const contentType = res.headers.get("content-type") || "application/octet-stream";
+  return new Response(new Blob(chunks, { type: contentType }), {
+    status: 200,
+    headers: { "Content-Type": contentType },
+  });
+}
+
 async function applyAppUpdate() {
+  if (updateState.downloading) return;
+  updateState.downloading = true;
   userTriggeredUpdate = true;
-  els.updateBtnLabel.textContent = "Downloading Update...";
   els.updateAppBtn.disabled = true;
   saveState();
 
+  const defaultAssets = [
+    "./index.html",
+    "./manifest.json",
+    "./tailwind-css/style.css",
+    "./js/script.js",
+    "./js/theme-init.js",
+    "./html/privacy.html",
+    "./html/terms.html",
+  ];
+  const assetList = updateState.assets.length > 0 ? updateState.assets : defaultAssets;
+  const totalFiles = assetList.length;
+  const targetCacheName = `notes-sticky-pwa-v${updateState.latestVersion}`;
+
+  setUpdateProgress(0, `Starting download of v${updateState.latestVersion}...`);
+
   try {
-    if (swRegistration && swRegistration.waiting) {
-      swRegistration.waiting.postMessage({ type: "SKIP_WAITING" });
-      return;
-    }
-    if ("caches" in window) {
-      const keys = await caches.keys();
-      await Promise.all(keys.map((k) => caches.delete(k)));
-    }
-    if (swRegistration) {
-      await swRegistration.update().catch(() => {});
-      if (swRegistration.waiting) {
-        swRegistration.waiting.postMessage({ type: "SKIP_WAITING" });
-        return;
+    const cache = "caches" in window ? await caches.open(targetCacheName) : null;
+
+    for (let i = 0; i < totalFiles; i++) {
+      const assetUrl = assetList[i];
+      const shortName = assetUrl.replace(/^\.\//, "");
+      const response = await fetchAssetWithProgress(assetUrl, (fileFrac) => {
+        const overallPct = ((i + fileFrac) / totalFiles) * 95;
+        setUpdateProgress(overallPct, `Downloading ${shortName} (${i + 1}/${totalFiles})...`);
+      });
+
+      if (cache) {
+        await cache.put(assetUrl, response.clone());
+        if (assetUrl === "./index.html") {
+          await cache.put("./", response.clone());
+        }
       }
     }
-    window.location.reload();
+
+    setUpdateProgress(98, "Activating new version...");
+
+    // Clean up older cache versions
+    if ("caches" in window) {
+      const keys = await caches.keys();
+      await Promise.all(
+        keys.filter((k) => k !== targetCacheName).map((k) => caches.delete(k))
+      );
+    }
+
+    if (swRegistration) {
+      await swRegistration.update().catch(() => {});
+    }
+
+    setUpdateProgress(100, `Update v${updateState.latestVersion} complete! Restarting...`);
+
+    setTimeout(() => {
+      if (swRegistration && swRegistration.waiting) {
+        swRegistration.waiting.postMessage({ type: "SKIP_WAITING" });
+      } else {
+        window.location.reload();
+      }
+    }, 450);
   } catch {
-    window.location.reload();
+    updateState.downloading = false;
+    userTriggeredUpdate = false;
+    if (els.updateProgressWrap) els.updateProgressWrap.classList.add("hidden");
+    renderUpdateUI();
+    showToast("Update download interrupted — check your connection and try again.");
   }
 }
 
