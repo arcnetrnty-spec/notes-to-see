@@ -1164,7 +1164,7 @@ function createStickyCardHTML(note, { isBoard = false } = {}) {
 
   return `
     <article class="${cardClasses}" data-note-id="${note.id}" ${boardAttrs}>
-      <div class="space-y-2.5">
+      <div class="space-y-2 min-h-0 flex-1 overflow-hidden">
         <div class="flex items-start justify-between gap-2">
           <div class="flex items-start gap-2.5 min-w-0">
             ${selectIndicatorHTML}
@@ -1207,7 +1207,7 @@ function createStickyCardHTML(note, { isBoard = false } = {}) {
         ${contentSection}
       </div>
 
-      <div class="flex items-center justify-between pt-3 border-t text-[11px]" style="border-color: var(--border-subtle);">
+      <div class="shrink-0 flex items-center justify-between pt-2.5 border-t text-[11px]" style="border-color: var(--border-subtle);">
         <span class="inline-flex items-center gap-1.5 text-dim font-medium flex-wrap">
           <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="3" y="4" width="18" height="18" rx="2" />
