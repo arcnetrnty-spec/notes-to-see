@@ -816,6 +816,7 @@ function applyAppIcon() {
 function setTheme(theme) {
   if (!ALLOWED_THEMES.has(theme)) return;
   state.prefs.theme = theme;
+  state.prefs.appIconTheme = theme;
   saveState();
   applyPreferences();
   showToast(`Theme: ${THEME_LABELS[theme] || theme}`);
