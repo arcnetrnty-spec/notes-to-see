@@ -653,6 +653,13 @@ const els = {
 let deferredInstallPrompt = null;
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
+  let swReloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (swReloaded) return;
+    swReloaded = true;
+    window.location.reload();
+  });
+
   window.addEventListener("load", () => {
     navigator.serviceWorker
       .register("./sw.js", { updateViaCache: "none" })

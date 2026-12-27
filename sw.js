@@ -1,4 +1,4 @@
-const CACHE_NAME = "notes-sticky-pwa-v5";
+const CACHE_NAME = "notes-sticky-pwa-v6";
 const LOCAL_ASSETS = [
   "./",
   "./index.html",

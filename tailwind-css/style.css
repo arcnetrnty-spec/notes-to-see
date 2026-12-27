@@ -284,6 +284,15 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  min-height: 100dvh;
+  overscroll-behavior-y: contain;
+}
+
 body {
   background-color: var(--bg-app);
   background-image: var(--bg-gradient);
@@ -291,6 +300,7 @@ body {
   color: var(--text-primary);
   font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   transition: background-color 0.28s ease, color 0.28s ease;
+  -webkit-text-size-adjust: 100%;
 }
 
 /* Surfaces & Borders */
@@ -340,6 +350,7 @@ body {
   border-bottom: 1px solid var(--border-subtle);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
+  padding-top: env(safe-area-inset-top, 0px);
 }
 
 .app-bottom-nav {
@@ -347,6 +358,19 @@ body {
   border-top: 1px solid var(--border-subtle);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  min-height: calc(4rem + env(safe-area-inset-bottom, 0px));
+}
+
+/* Android / iOS Standalone Installed PWA Polish */
+@media (display-mode: standalone) {
+  body {
+    background-attachment: scroll;
+  }
+
+  main {
+    padding-bottom: calc(6.75rem + env(safe-area-inset-bottom, 0px)) !important;
+  }
 }
 
 @media (min-width: 768px) {
