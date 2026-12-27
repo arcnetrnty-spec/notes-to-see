@@ -1,4 +1,4 @@
-const CACHE_NAME = "notes-sticky-pwa-v4";
+const CACHE_NAME = "notes-sticky-pwa-v5";
 const LOCAL_ASSETS = [
   "./",
   "./index.html",
@@ -18,19 +18,24 @@ const LOCAL_ASSETS = [
   "./images/icons/profile.svg"
 ];
 
-const EXTERNAL_ASSETS = [
-  "https://cdn.tailwindcss.com"
-];
+const TAILWIND_CDN_URL = "https://cdn.tailwindcss.com/3.4.17";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
       await cache.addAll(LOCAL_ASSETS).catch(() => {});
-      for (const extUrl of EXTERNAL_ASSETS) {
+      try {
+        const res = await fetch(new Request(TAILWIND_CDN_URL, { mode: "cors", redirect: "follow" }));
+        if (res && res.ok && !res.redirected) {
+          await cache.put(TAILWIND_CDN_URL, res);
+        }
+      } catch {
+        // Fallback: no-cors opaque response (only if not redirected)
         try {
-          const req = new Request(extUrl, { mode: "no-cors" });
-          const res = await fetch(req);
-          if (res) await cache.put(extUrl, res);
+          const opaque = await fetch(new Request(TAILWIND_CDN_URL, { mode: "no-cors" }));
+          if (opaque && opaque.type === "opaque") {
+            await cache.put(TAILWIND_CDN_URL, opaque);
+          }
         } catch {}
       }
     })
@@ -51,21 +56,20 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
 
-  // Cache-first with background refresh for Tailwind CDN so styling works 100% offline
+  // Network-first with safe cache fallback for Tailwind CDN (never serves redirected cache entries)
   if (url.origin === "https://cdn.tailwindcss.com") {
     event.respondWith(
-      caches.match(event.request).then((cached) => {
-        const networkFetch = fetch(event.request)
-          .then((response) => {
-            if (response && (response.status === 200 || response.type === "opaque")) {
-              const copy = response.clone();
-              caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-            }
-            return response;
-          })
-          .catch(() => cached);
-        return cached || networkFetch;
-      })
+      fetch(event.request)
+        .then((response) => {
+          if (response && !response.redirected && (response.status === 200 || response.type === "opaque")) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return response;
+        })
+        .catch(() =>
+          caches.match(event.request).then((cached) => cached || caches.match(TAILWIND_CDN_URL))
+        )
     );
     return;
   }
@@ -77,7 +81,7 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     fetch(event.request, { cache: "no-store" })
       .then((response) => {
-        if (response && response.status === 200) {
+        if (response && response.status === 200 && !response.redirected) {
           const copy = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
         }
