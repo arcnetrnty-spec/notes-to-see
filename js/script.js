@@ -7,7 +7,7 @@
 // Hashed PIN Storage, Input Sanitization & Vercel CSP Headers
 // =========================================================
 
-const APP_VERSION = "1.0.1";
+const APP_VERSION = "1.0.2";
 const ALLOWED_COLORS = new Set(["amber", "cyan", "rose", "violet", "emerald"]);
 
 // Expanded Sticky Note Palettes (8 Plain + 8 Gradients + Custom Hex)
@@ -338,6 +338,7 @@ const state = {
   prefs: loadInitialPrefs(),
   activeTab: "home",
   activeFolderId: "ALL",
+  sortMode: "pinned", // "pinned" | "newest" | "az"
   profileFilter: "all",
   selectMode: false,
   selectedNoteIds: new Set(),
@@ -419,6 +420,8 @@ const els = {
   folderDropdownLabel: document.getElementById("folderDropdownLabel"),
   folderDropdownChevron: document.getElementById("folderDropdownChevron"),
   folderDropdownMenu: document.getElementById("folderDropdownMenu"),
+  homeSortBtn: document.getElementById("homeSortBtn"),
+  homeSortLabel: document.getElementById("homeSortLabel"),
   toggleSelectModeBtn: document.getElementById("toggleSelectModeBtn"),
   toggleSelectModeLabel: document.getElementById("toggleSelectModeLabel"),
   bulkActionBar: document.getElementById("bulkActionBar"),
@@ -572,6 +575,7 @@ const els = {
   newChecklistItemInput: document.getElementById("newChecklistItemInput"),
   addChecklistItemBtn: document.getElementById("addChecklistItemBtn"),
   noteFolderSelect: document.getElementById("noteFolderSelect"),
+  noteFolderPills: document.getElementById("noteFolderPills"),
   colorModePlainBtn: document.getElementById("colorModePlainBtn"),
   colorModeGradBtn: document.getElementById("colorModeGradBtn"),
   colorPickerGroup: document.getElementById("colorPickerGroup"),
@@ -1571,7 +1575,34 @@ function getFilteredHomeNotes() {
         note.date.includes(query)
       );
     })
-    .sort((a, b) => (a.pinned === b.pinned ? 0 : a.pinned ? -1 : 1));
+    .sort((a, b) => {
+      if (state.sortMode === "az") {
+        return a.title.localeCompare(b.title);
+      }
+      if (state.sortMode === "newest") {
+        return b.date.localeCompare(a.date);
+      }
+      return a.pinned === b.pinned ? b.date.localeCompare(a.date) : a.pinned ? -1 : 1;
+    });
+}
+
+function renderModalFolderPills(selectedId = "") {
+  if (!els.noteFolderPills) return;
+  els.noteFolderSelect.value = selectedId || "";
+  const allOpts = [{ id: "", name: "No Folder" }, ...state.folders];
+  els.noteFolderPills.innerHTML = allOpts
+    .map((f) => {
+      const isSelected = (els.noteFolderSelect.value || "") === f.id;
+      return `
+        <button
+          type="button"
+          data-modal-folder-pill="${escapeHTML(f.id)}"
+          class="folder-pill-btn ${isSelected ? "active" : ""} rounded-full px-3 py-1 text-xs font-semibold"
+        >
+          ${escapeHTML(f.name)}
+        </button>`;
+    })
+    .join("");
 }
 
 function renderFolderDropdown() {
@@ -1625,13 +1656,13 @@ function renderFolderDropdown() {
       .join("");
   }
 
-  // Also keep Bulk Move Folder dropdown & Note Modal Folder dropdown synced
+  // Also keep Bulk Move Folder dropdown & Note Modal Folder pills synced
   const folderOptionsHTML = `
     <option value="">No Folder</option>
     ${state.folders.map((f) => `<option value="${escapeHTML(f.id)}">${escapeHTML(f.name)}</option>`).join("")}
   `;
   els.bulkMoveFolderSelect.innerHTML = folderOptionsHTML;
-  els.noteFolderSelect.innerHTML = folderOptionsHTML;
+  renderModalFolderPills(els.noteFolderSelect.value);
 }
 
 function toggleFolderDropdown(force) {
@@ -2724,7 +2755,7 @@ function openNoteModal({ note = null, presetDate = null } = {}) {
     setModalDateValue(note.date);
     setModalTimeValue(note.time || "");
     els.noteContentInput.value = note.content || "";
-    els.noteFolderSelect.value = note.folderId || "";
+    renderModalFolderPills(note.folderId || "");
     setModalLocked(Boolean(note.locked), Boolean(note.locked && note.pinHash));
     state.modalChecklist = (note.checklist || []).map((c) => ({ ...c }));
     setModalType(note.type || "text");
@@ -2736,7 +2767,7 @@ function openNoteModal({ note = null, presetDate = null } = {}) {
     setModalDateValue(presetDate || (state.activeTab === "calendar" ? state.selectedDate : todayISO));
     setModalTimeValue("");
     els.noteContentInput.value = "";
-    els.noteFolderSelect.value = state.activeFolderId !== "ALL" ? state.activeFolderId : "";
+    renderModalFolderPills(state.activeFolderId !== "ALL" ? state.activeFolderId : "");
     setModalLocked(false, false);
     state.modalChecklist = [];
     setModalType("text");
@@ -3886,6 +3917,28 @@ document.addEventListener("click", (e) => {
     toggleFolderDropdown(false);
   }
 });
+
+// Quick Home Sort Cycle (Pinned -> Newest -> A-Z)
+if (els.homeSortBtn) {
+  const sortOrder = ["pinned", "newest", "az"];
+  const sortLabels = { pinned: "Pinned", newest: "Newest", az: "A–Z" };
+  els.homeSortBtn.addEventListener("click", () => {
+    const nextIdx = (sortOrder.indexOf(state.sortMode) + 1) % sortOrder.length;
+    state.sortMode = sortOrder[nextIdx];
+    if (els.homeSortLabel) els.homeSortLabel.textContent = sortLabels[state.sortMode];
+    renderHome();
+    showToast(`Sorted by: ${sortLabels[state.sortMode]}`);
+  });
+}
+
+// Interactive 1-Tap Folder Pills inside Create/Edit Modal
+if (els.noteFolderPills) {
+  els.noteFolderPills.addEventListener("click", (e) => {
+    const pill = e.target.closest("button[data-modal-folder-pill]");
+    if (!pill) return;
+    renderModalFolderPills(pill.dataset.modalFolderPill);
+  });
+}
 
 // Edit / Bulk Selection Mode Events
 els.toggleSelectModeBtn.addEventListener("click", () => {

@@ -430,16 +430,32 @@ body {
 /* Sticky Note Cards */
 .sticky-card {
   position: relative;
-  border-radius: 1rem;
+  border-radius: 1.125rem;
   border: 1px solid var(--border-subtle);
-  box-shadow: var(--card-shadow);
-  transition: transform 0.2s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  box-shadow: var(--card-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
   overflow: hidden;
+  animation: cardPopIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .sticky-card:hover {
-  transform: translateY(-3px);
+  transform: translateY(-4px);
   border-color: var(--border-strong);
+}
+
+.sticky-card:active {
+  transform: translateY(-1px) scale(0.99);
+}
+
+@keyframes cardPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 /* Folded corner effect */
@@ -959,11 +975,61 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   }
 }
 
-/* Modal Backdrop */
+/* Modal Backdrop & Native-Feel Sheet / Dialog Animation */
 .modal-backdrop {
   background-color: rgba(2, 6, 18, 0.74);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: backdropFade 0.18s ease;
+}
+
+.modal-backdrop > div {
+  animation: modalSpringIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes backdropFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modalSpringIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Mobile Sheet Grab Handle */
+.sheet-handle {
+  width: 38px;
+  height: 4px;
+  border-radius: 999px;
+  background-color: var(--border-strong);
+  margin: 0 auto 0.25rem;
+}
+
+/* Interactive Folder Pills inside Create/Edit Modal */
+.folder-pill-btn {
+  background-color: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  transition: all 0.16s ease;
+}
+
+.folder-pill-btn:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.folder-pill-btn.active {
+  background-color: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: 0 0 12px var(--accent-soft);
 }
 
 /* Uniform Sticky Note Card Size in Grid & Calendar (Full text opens in Popup) */

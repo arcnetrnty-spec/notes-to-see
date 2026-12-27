@@ -1,6 +1,6 @@
 {
-  "version": "1.0.1",
-  "notes": "Accurate 0-100% update progress, automatic update checks on mobile PWA resume, and uniform sticky card polish.",
+  "version": "1.0.2",
+  "notes": "Maximized UI/UX: 1-tap Folder pills, quick note sorting, native mobile bottom-sheet handles, and smooth card/modal animations.",
   "assets": [
     "./index.html",
     "./manifest.json",
