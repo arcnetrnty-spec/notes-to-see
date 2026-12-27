@@ -966,21 +966,31 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   -webkit-backdrop-filter: blur(8px);
 }
 
-/* Compact & Uniform Sticky Card Text Preview (Full text opens in Popup) */
+/* Uniform Sticky Note Card Size in Grid & Calendar (Full text opens in Popup) */
+#homeNotesGrid .sticky-card,
+#calendarNotesGrid .sticky-card {
+  height: 240px;
+}
+
 .sticky-card-body {
   display: -webkit-box;
-  -webkit-line-clamp: 5;
+  -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  max-height: 7.2rem;
+  max-height: 5.8rem;
 }
 
 .sticky-card-checklist-preview {
-  max-height: 8.5rem;
+  max-height: 5.6rem;
   overflow: hidden;
 }
 
 /* Compact Density Mode */
+body.density-compact #homeNotesGrid .sticky-card,
+body.density-compact #calendarNotesGrid .sticky-card {
+  height: 196px;
+}
+
 body.density-compact .sticky-card {
   padding: 0.9rem !important;
 }
