@@ -1035,12 +1035,14 @@ function createStickyCardHTML(note, { isBoard = false } = {}) {
   const isLockedView = note.locked && !state.unlockedNoteIds.has(note.id);
   const pinStyle = note.pinned ? "color: var(--accent);" : "";
 
-  // Body content (Text vs Interactive Checklist)
+  // Body content (Compact Preview on Card — click card to view/edit full note)
   let bodyHTML = "";
   if (note.type === "checklist" && note.checklist.length > 0) {
     const total = note.checklist.length;
     const doneCount = note.checklist.filter((item) => item.done).length;
     const pct = Math.round((doneCount / total) * 100);
+    const previewItems = note.checklist.slice(0, 4);
+    const extraCount = total - previewItems.length;
 
     bodyHTML = `
       <div class="space-y-2">
@@ -1051,8 +1053,8 @@ function createStickyCardHTML(note, { isBoard = false } = {}) {
         <div class="progress-track h-1.5 w-full rounded-full overflow-hidden">
           <div class="progress-fill h-full rounded-full" style="width: ${pct}%;"></div>
         </div>
-        <ul class="space-y-1.5 pt-1">
-          ${note.checklist
+        <ul class="sticky-card-checklist-preview space-y-1.5 pt-1">
+          ${previewItems
             .map(
               (item, idx) => `
             <li class="flex items-start gap-2 text-xs">
@@ -1064,18 +1066,31 @@ function createStickyCardHTML(note, { isBoard = false } = {}) {
                 ${item.done ? "checked" : ""}
                 class="mt-0.5 h-3.5 w-3.5 accent-cyan-400 cursor-pointer shrink-0"
               />
-              <span class="${item.done ? "line-through text-dim" : "text-sub"} break-words">${escapeHTML(item.text)}</span>
+              <span class="${item.done ? "line-through text-dim" : "text-sub"} truncate">${escapeHTML(item.text)}</span>
             </li>`
             )
             .join("")}
         </ul>
+        ${
+          extraCount > 0
+            ? `<p class="text-[10px] font-semibold" style="color: var(--accent);">+${extraCount} more task${extraCount === 1 ? "" : "s"} &middot; Tap to open</p>`
+            : ""
+        }
       </div>
     `;
   } else {
+    const isLong = (note.content || "").length > 180 || (note.content || "").split("\n").length > 5;
     bodyHTML = `
-      <p class="sticky-card-body text-sm text-sub whitespace-pre-line break-words">
-        ${note.content ? escapeHTML(note.content) : '<span class="italic text-dim">No additional details.</span>'}
-      </p>
+      <div class="space-y-1.5">
+        <p class="sticky-card-body text-sm text-sub whitespace-pre-line break-words">
+          ${note.content ? escapeHTML(note.content) : '<span class="italic text-dim">No additional details.</span>'}
+        </p>
+        ${
+          isLong
+            ? `<p class="text-[10px] font-semibold" style="color: var(--accent);">Tap to read &amp; edit full note &rarr;</p>`
+            : ""
+        }
+      </div>
     `;
   }
 

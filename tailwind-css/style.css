@@ -966,6 +966,20 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   -webkit-backdrop-filter: blur(8px);
 }
 
+/* Compact & Uniform Sticky Card Text Preview (Full text opens in Popup) */
+.sticky-card-body {
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  max-height: 7.2rem;
+}
+
+.sticky-card-checklist-preview {
+  max-height: 8.5rem;
+  overflow: hidden;
+}
+
 /* Compact Density Mode */
 body.density-compact .sticky-card {
   padding: 0.9rem !important;
@@ -974,6 +988,8 @@ body.density-compact .sticky-card {
 body.density-compact .sticky-card-body {
   font-size: 0.84rem;
   line-height: 1.4;
+  -webkit-line-clamp: 3;
+  max-height: 4.2rem;
 }
 
 /* Custom Scrollbar */
