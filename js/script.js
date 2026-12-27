@@ -543,6 +543,7 @@ const els = {
   ocrCountBadge: document.getElementById("ocrCountBadge"),
   ocrImageInput: document.getElementById("ocrImageInput"),
   ocrFormatSelect: document.getElementById("ocrFormatSelect"),
+  ocrFormatGroup: document.getElementById("ocrFormatGroup"),
   ocrClearBtn: document.getElementById("ocrClearBtn"),
   ocrThumbsGrid: document.getElementById("ocrThumbsGrid"),
   ocrProgressWrap: document.getElementById("ocrProgressWrap"),
@@ -2796,6 +2797,17 @@ function buildPeerReviewFromOCR(pageTexts) {
 els.toggleOcrPanelBtn.addEventListener("click", () => {
   els.ocrPanel.classList.toggle("hidden");
 });
+
+if (els.ocrFormatGroup) {
+  els.ocrFormatGroup.addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-ocr-format]");
+    if (!btn) return;
+    els.ocrFormatSelect.value = btn.dataset.ocrFormat;
+    els.ocrFormatGroup.querySelectorAll("[data-ocr-format]").forEach((b) => {
+      b.classList.toggle("active", b === btn);
+    });
+  });
+}
 
 els.ocrImageInput.addEventListener("change", async (e) => {
   const incoming = Array.from(e.target.files || []);

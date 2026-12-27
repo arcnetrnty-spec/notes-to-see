@@ -1264,15 +1264,31 @@
               <input id="ocrImageInput" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" />
             </label>
 
-            <div class="flex items-center gap-2">
-              <select id="ocrFormatSelect" class="app-input rounded-xl px-2.5 py-1.5 text-[11px] font-semibold">
-                <option value="reviewer">Structured Study Reviewer</option>
-                <option value="checklist">Study Checklist</option>
-                <option value="peer-report">Peer Review Report</option>
-                <option value="peer-checklist">Peer Review Checklist</option>
-              </select>
-              <button id="ocrClearBtn" type="button" class="hidden text-[11px] font-semibold text-rose-400 hover:underline">
-                Clear
+            <button id="ocrClearBtn" type="button" class="hidden text-[11px] font-semibold text-rose-400 hover:underline px-1">
+              Clear All
+            </button>
+          </div>
+
+          <!-- Custom Theme-Matched Output Format Selector (No Native Select) -->
+          <div class="space-y-1.5">
+            <input id="ocrFormatSelect" type="hidden" value="reviewer" />
+            <p class="text-[10px] font-bold uppercase tracking-wider text-dim">Output Format</p>
+            <div id="ocrFormatGroup" class="grid grid-cols-2 gap-1.5">
+              <button type="button" data-ocr-format="reviewer" class="pref-chip active rounded-xl px-2.5 py-2 text-left">
+                <p class="text-[11px] font-bold text-main leading-tight">Study Reviewer</p>
+                <p class="text-[9px] text-dim mt-0.5">Terms, points &amp; quiz</p>
+              </button>
+              <button type="button" data-ocr-format="checklist" class="pref-chip rounded-xl px-2.5 py-2 text-left">
+                <p class="text-[11px] font-bold text-main leading-tight">Study Checklist</p>
+                <p class="text-[9px] text-dim mt-0.5">Checkable review tasks</p>
+              </button>
+              <button type="button" data-ocr-format="peer-report" class="pref-chip rounded-xl px-2.5 py-2 text-left">
+                <p class="text-[11px] font-bold text-main leading-tight">Peer Review Report</p>
+                <p class="text-[9px] text-dim mt-0.5">Summary &amp; comments</p>
+              </button>
+              <button type="button" data-ocr-format="peer-checklist" class="pref-chip rounded-xl px-2.5 py-2 text-left">
+                <p class="text-[11px] font-bold text-main leading-tight">Peer Checklist</p>
+                <p class="text-[9px] text-dim mt-0.5">Manuscript steps</p>
               </button>
             </div>
           </div>
