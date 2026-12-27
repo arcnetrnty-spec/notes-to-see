@@ -481,8 +481,8 @@ const els = {
   themeOptions: document.querySelectorAll(".theme-option[data-theme-choice]"),
   appIconPickerGrid: document.getElementById("appIconPickerGrid"),
   syncIconWithThemeBtn: document.getElementById("syncIconWithThemeBtn"),
-  prefDefaultColor: document.getElementById("prefDefaultColor"),
-  prefDensity: document.getElementById("prefDensity"),
+  prefDefaultColorGroup: document.getElementById("prefDefaultColorGroup"),
+  prefDensityGroup: document.getElementById("prefDensityGroup"),
   pushToggleBtn: document.getElementById("pushToggleBtn"),
   pushStatusText: document.getElementById("pushStatusText"),
   testPushBtn: document.getElementById("testPushBtn"),
@@ -562,9 +562,22 @@ const els = {
   colorModePlainBtn: document.getElementById("colorModePlainBtn"),
   colorModeGradBtn: document.getElementById("colorModeGradBtn"),
   colorPickerGroup: document.getElementById("colorPickerGroup"),
-  customColor1: document.getElementById("customColor1"),
-  customColor2: document.getElementById("customColor2"),
-  customColor2Wrap: document.getElementById("customColor2Wrap"),
+  customColor1Btn: document.getElementById("customColor1Btn"),
+  customColor1Dot: document.getElementById("customColor1Dot"),
+  customColor2Btn: document.getElementById("customColor2Btn"),
+  customColor2Dot: document.getElementById("customColor2Dot"),
+  customColorStudio: document.getElementById("customColorStudio"),
+  studioActiveSwatch: document.getElementById("studioActiveSwatch"),
+  studioTargetLabel: document.getElementById("studioTargetLabel"),
+  studioHexInput: document.getElementById("studioHexInput"),
+  closeColorStudioBtn: document.getElementById("closeColorStudioBtn"),
+  studioHueRange: document.getElementById("studioHueRange"),
+  studioHueVal: document.getElementById("studioHueVal"),
+  studioSatRange: document.getElementById("studioSatRange"),
+  studioSatVal: document.getElementById("studioSatVal"),
+  studioLightRange: document.getElementById("studioLightRange"),
+  studioLightVal: document.getElementById("studioLightVal"),
+  studioMicroSwatches: document.getElementById("studioMicroSwatches"),
   stickyColorPreview: document.getElementById("stickyColorPreview"),
   lockPinToggleBtn: document.getElementById("lockPinToggleBtn"),
   lockPinIconWrap: document.getElementById("lockPinIconWrap"),
@@ -748,8 +761,16 @@ function applyPreferences() {
     els.pushStatusText.textContent = "Off — Enable to receive mobile & PWA alerts before deadlines.";
   }
 
-  els.prefDefaultColor.value = state.prefs.defaultColor;
-  els.prefDensity.value = state.prefs.density;
+  if (els.prefDefaultColorGroup) {
+    els.prefDefaultColorGroup.querySelectorAll("[data-pref-color]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.prefColor === state.prefs.defaultColor);
+    });
+  }
+  if (els.prefDensityGroup) {
+    els.prefDensityGroup.querySelectorAll("[data-pref-density]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.prefDensity === state.prefs.density);
+    });
+  }
   els.pinStatusText.textContent = `Current PIN is set (4 digits) — protects locked sticky notes.`;
 
   applyAppIcon();
@@ -1777,16 +1798,113 @@ function renderProfile() {
 }
 
 // =========================================================
-// Create / Edit Modal + Plain & Gradient Color Customizer + Checklist + Voice
+// Create / Edit Modal + Theme-Matched Custom Color Studio + Checklist + Voice
 // =========================================================
+const STUDIO_MICRO_COLORS = [
+  "#00d4ff", "#38bdf8", "#3b82f6", "#6366f1", "#8b5cf6", "#c084fc", "#ec4899", "#f43f5e",
+  "#ef4444", "#f97316", "#f59e0b", "#eab308", "#84cc16", "#10b981", "#14b8a6", "#94a3b8",
+];
+
+const colorStudioState = {
+  open: false,
+  target: 1, // 1 = Color 1, 2 = Color 2
+  h: 190,
+  s: 100,
+  l: 50,
+};
+
+function hslToHex(h, s, l) {
+  const sNorm = s / 100;
+  const lNorm = l / 100;
+  const k = (n) => (n + h / 30) % 12;
+  const a = sNorm * Math.min(lNorm, 1 - lNorm);
+  const f = (n) => lNorm - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  const toHex = (x) => Math.round(x * 255).toString(16).padStart(2, "0");
+  return `#${toHex(f(0))}${toHex(f(8))}${toHex(f(4))}`;
+}
+
+function hexToHsl(hex) {
+  if (!isSafeHex(hex)) return { h: 190, s: 100, l: 50 };
+  const r = parseInt(hex.slice(1, 3), 16) / 255;
+  const g = parseInt(hex.slice(3, 5), 16) / 255;
+  const b = parseInt(hex.slice(5, 7), 16) / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  let h = 0;
+  let s = 0;
+  const l = (max + min) / 2;
+  if (max !== min) {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+    else if (max === g) h = ((b - r) / d + 2) * 60;
+    else h = ((r - g) / d + 4) * 60;
+  }
+  return { h: Math.round(h), s: Math.max(10, Math.round(s * 100)), l: Math.max(25, Math.min(82, Math.round(l * 100))) };
+}
+
+function renderCustomColorStudio() {
+  const activeHex = colorStudioState.target === 2 ? state.modalCustomC2 : state.modalCustomC1;
+  els.studioTargetLabel.textContent = colorStudioState.target === 2 ? "Custom Color 2" : "Custom Color 1";
+  els.studioActiveSwatch.style.background = activeHex;
+  els.studioHexInput.value = activeHex.toUpperCase();
+  els.studioHueRange.value = String(colorStudioState.h);
+  els.studioHueVal.textContent = `${colorStudioState.h}°`;
+  els.studioSatRange.value = String(colorStudioState.s);
+  els.studioSatVal.textContent = `${colorStudioState.s}%`;
+  els.studioLightRange.value = String(colorStudioState.l);
+  els.studioLightVal.textContent = `${colorStudioState.l}%`;
+
+  els.studioSatRange.style.background = `linear-gradient(90deg, hsl(${colorStudioState.h}, 10%, ${colorStudioState.l}%), hsl(${colorStudioState.h}, 100%, ${colorStudioState.l}%))`;
+  els.studioLightRange.style.background = `linear-gradient(90deg, hsl(${colorStudioState.h}, ${colorStudioState.s}%, 25%), hsl(${colorStudioState.h}, ${colorStudioState.s}%, 55%), hsl(${colorStudioState.h}, ${colorStudioState.s}%, 82%))`;
+
+  els.studioMicroSwatches.innerHTML = STUDIO_MICRO_COLORS.map((hex) => {
+    const selected = hex.toLowerCase() === activeHex.toLowerCase();
+    return `<button type="button" data-studio-hex="${hex}" class="h-6 w-6 rounded-full mx-auto transition ${selected ? "ring-2 ring-white scale-110" : "hover:scale-105"}" style="background: ${hex};" aria-label="${hex}"></button>`;
+  }).join("");
+}
+
+function openColorStudio(targetNum) {
+  if (colorStudioState.open && colorStudioState.target === targetNum) {
+    closeColorStudio();
+    return;
+  }
+  colorStudioState.open = true;
+  colorStudioState.target = targetNum;
+  const currentHex = targetNum === 2 ? state.modalCustomC2 : state.modalCustomC1;
+  const hsl = hexToHsl(currentHex);
+  colorStudioState.h = hsl.h;
+  colorStudioState.s = hsl.s;
+  colorStudioState.l = hsl.l;
+  els.customColorStudio.classList.remove("hidden");
+  renderCustomColorStudio();
+}
+
+function closeColorStudio() {
+  colorStudioState.open = false;
+  els.customColorStudio.classList.add("hidden");
+}
+
+function applyStudioHex(hex) {
+  if (!isSafeHex(hex)) return;
+  if (colorStudioState.target === 2) {
+    state.modalCustomC2 = hex;
+  } else {
+    state.modalCustomC1 = hex;
+  }
+  renderColorCustomizer();
+  if (colorStudioState.open) renderCustomColorStudio();
+}
+
 function renderColorCustomizer() {
   const isGrad = state.modalColorMode === "gradient";
   els.colorModePlainBtn.classList.toggle("active", !isGrad);
   els.colorModeGradBtn.classList.toggle("active", isGrad);
-  els.customColor2Wrap.classList.toggle("hidden", !isGrad);
+  els.customColor2Btn.classList.toggle("hidden", !isGrad);
+  if (!isGrad && colorStudioState.target === 2) closeColorStudio();
 
-  els.customColor1.value = state.modalCustomC1;
-  els.customColor2.value = state.modalCustomC2;
+  els.customColor1Dot.style.background = state.modalCustomC1;
+  els.customColor2Dot.style.background = state.modalCustomC2;
 
   const list = isGrad ? GRADIENT_STICKY_PRESETS : PLAIN_STICKY_PRESETS;
   els.colorPickerGroup.innerHTML = list
@@ -2272,6 +2390,7 @@ els.lockPinToggleBtn.addEventListener("click", () => {
 function openNoteModal({ note = null, presetDate = null } = {}) {
   toggleDatePicker(false);
   toggleTimePicker(false);
+  closeColorStudio();
   resetOcrState();
   els.ocrPanel.classList.add("hidden");
   renderFolderDropdown();
@@ -3690,14 +3809,41 @@ els.colorPickerGroup.addEventListener("click", (e) => {
   }
 });
 
-els.customColor1.addEventListener("input", (e) => {
-  state.modalCustomC1 = e.target.value;
-  renderColorCustomizer();
+els.customColor1Btn.addEventListener("click", () => openColorStudio(1));
+els.customColor2Btn.addEventListener("click", () => openColorStudio(2));
+els.closeColorStudioBtn.addEventListener("click", closeColorStudio);
+
+function handleStudioSliderInput() {
+  colorStudioState.h = Number(els.studioHueRange.value);
+  colorStudioState.s = Number(els.studioSatRange.value);
+  colorStudioState.l = Number(els.studioLightRange.value);
+  applyStudioHex(hslToHex(colorStudioState.h, colorStudioState.s, colorStudioState.l));
+}
+
+els.studioHueRange.addEventListener("input", handleStudioSliderInput);
+els.studioSatRange.addEventListener("input", handleStudioSliderInput);
+els.studioLightRange.addEventListener("input", handleStudioSliderInput);
+
+els.studioHexInput.addEventListener("input", (e) => {
+  const val = e.target.value.trim();
+  if (isSafeHex(val)) {
+    const hsl = hexToHsl(val);
+    colorStudioState.h = hsl.h;
+    colorStudioState.s = hsl.s;
+    colorStudioState.l = hsl.l;
+    applyStudioHex(val);
+  }
 });
 
-els.customColor2.addEventListener("input", (e) => {
-  state.modalCustomC2 = e.target.value;
-  renderColorCustomizer();
+els.studioMicroSwatches.addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-studio-hex]");
+  if (!btn) return;
+  const hex = btn.dataset.studioHex;
+  const hsl = hexToHsl(hex);
+  colorStudioState.h = hsl.h;
+  colorStudioState.s = hsl.s;
+  colorStudioState.l = hsl.l;
+  applyStudioHex(hex);
 });
 
 els.noteForm.addEventListener("submit", (e) => {
@@ -4136,18 +4282,27 @@ if (els.syncIconWithThemeBtn) {
   });
 }
 
-els.prefDefaultColor.addEventListener("change", (e) => {
-  state.prefs.defaultColor = e.target.value;
-  saveState();
-  showToast("Default note color saved");
-});
+if (els.prefDefaultColorGroup) {
+  els.prefDefaultColorGroup.addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-pref-color]");
+    if (!btn) return;
+    state.prefs.defaultColor = btn.dataset.prefColor;
+    saveState();
+    applyPreferences();
+    showToast("Default note color saved");
+  });
+}
 
-els.prefDensity.addEventListener("change", (e) => {
-  state.prefs.density = e.target.value;
-  saveState();
-  applyPreferences();
-  showToast("Card spacing updated");
-});
+if (els.prefDensityGroup) {
+  els.prefDensityGroup.addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-pref-density]");
+    if (!btn) return;
+    state.prefs.density = btn.dataset.prefDensity;
+    saveState();
+    applyPreferences();
+    showToast(`Card spacing: ${state.prefs.density}`);
+  });
+}
 
 els.savePinBtn.addEventListener("click", () => {
   const val = els.prefPinInput.value.trim();

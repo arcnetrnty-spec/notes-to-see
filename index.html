@@ -737,25 +737,60 @@
             </div>
           </div>
 
-          <!-- Default Sticky Color & Density -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t" style="border-color: var(--border-subtle);">
-            <div>
-              <label for="prefDefaultColor" class="block text-xs font-semibold text-sub mb-1.5">Default Note
-                Color</label>
-              <select id="prefDefaultColor" class="app-input w-full rounded-xl px-3.5 py-2.5 text-sm">
-                <option value="amber">Amber</option>
-                <option value="cyan">Neon Cyan</option>
-                <option value="rose">Rose</option>
-                <option value="violet">Violet</option>
-                <option value="emerald">Emerald</option>
-              </select>
+          <!-- Custom Default Sticky Color & Card Spacing (Zero Native Selects) -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-3 border-t" style="border-color: var(--border-subtle);">
+            <div class="space-y-2">
+              <p class="text-xs font-semibold text-sub">Default Note Color</p>
+              <div id="prefDefaultColorGroup" class="grid grid-cols-5 gap-1.5">
+                <button type="button" data-pref-color="amber" class="pref-chip rounded-xl py-2 px-1.5 flex flex-col items-center gap-1.5">
+                  <span class="h-4 w-4 rounded-full bg-amber-500 shadow-sm"></span>
+                  <span class="text-[10px] font-bold">Amber</span>
+                </button>
+                <button type="button" data-pref-color="cyan" class="pref-chip rounded-xl py-2 px-1.5 flex flex-col items-center gap-1.5">
+                  <span class="h-4 w-4 rounded-full bg-cyan-400 shadow-sm"></span>
+                  <span class="text-[10px] font-bold">Cyan</span>
+                </button>
+                <button type="button" data-pref-color="rose" class="pref-chip rounded-xl py-2 px-1.5 flex flex-col items-center gap-1.5">
+                  <span class="h-4 w-4 rounded-full bg-rose-500 shadow-sm"></span>
+                  <span class="text-[10px] font-bold">Rose</span>
+                </button>
+                <button type="button" data-pref-color="violet" class="pref-chip rounded-xl py-2 px-1.5 flex flex-col items-center gap-1.5">
+                  <span class="h-4 w-4 rounded-full bg-purple-500 shadow-sm"></span>
+                  <span class="text-[10px] font-bold">Violet</span>
+                </button>
+                <button type="button" data-pref-color="emerald" class="pref-chip rounded-xl py-2 px-1.5 flex flex-col items-center gap-1.5">
+                  <span class="h-4 w-4 rounded-full bg-emerald-500 shadow-sm"></span>
+                  <span class="text-[10px] font-bold">Emerald</span>
+                </button>
+              </div>
             </div>
-            <div>
-              <label for="prefDensity" class="block text-xs font-semibold text-sub mb-1.5">Card Spacing</label>
-              <select id="prefDensity" class="app-input w-full rounded-xl px-3.5 py-2.5 text-sm">
-                <option value="comfortable">Comfortable</option>
-                <option value="compact">Compact</option>
-              </select>
+
+            <div class="space-y-2">
+              <p class="text-xs font-semibold text-sub">Card Spacing</p>
+              <div id="prefDensityGroup" class="grid grid-cols-2 gap-2">
+                <button type="button" data-pref-density="comfortable" class="pref-chip rounded-xl p-2.5 text-left flex items-center gap-2.5">
+                  <span class="h-8 w-8 rounded-lg flex flex-col justify-center gap-1.5 px-1.5 shrink-0" style="background: var(--bg-surface);">
+                    <span class="h-1 w-full rounded-full" style="background: var(--accent);"></span>
+                    <span class="h-1 w-3/4 rounded-full bg-current opacity-50"></span>
+                  </span>
+                  <div class="min-w-0">
+                    <p class="text-xs font-bold text-main leading-tight">Comfortable</p>
+                    <p class="text-[10px] text-dim mt-0.5 truncate">Relaxed padding</p>
+                  </div>
+                </button>
+
+                <button type="button" data-pref-density="compact" class="pref-chip rounded-xl p-2.5 text-left flex items-center gap-2.5">
+                  <span class="h-8 w-8 rounded-lg flex flex-col justify-center gap-0.5 px-1.5 shrink-0" style="background: var(--bg-surface);">
+                    <span class="h-1 w-full rounded-full" style="background: var(--accent);"></span>
+                    <span class="h-1 w-4/5 rounded-full bg-current opacity-50"></span>
+                    <span class="h-1 w-2/3 rounded-full bg-current opacity-35"></span>
+                  </span>
+                  <div class="min-w-0">
+                    <p class="text-xs font-bold text-main leading-tight">Compact</p>
+                    <p class="text-[10px] text-dim mt-0.5 truncate">Fits more notes</p>
+                  </div>
+                </button>
+              </div>
             </div>
           </div>
 
@@ -1313,27 +1348,72 @@
             <!-- Rendered dynamically by script.js -->
           </div>
 
-          <!-- Custom Color Pickers + Live Preview -->
+          <!-- Custom Theme-Matched Color Studio Trigger + Live Preview -->
           <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t"
             style="border-color: var(--border-subtle);">
             <div class="flex items-center gap-2">
-              <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-sub cursor-pointer">
-                <span>Custom</span>
-                <input id="customColor1" type="color" value="#00d4ff"
-                  class="h-6 w-7 rounded cursor-pointer border-0 bg-transparent p-0" title="Primary color" />
-              </label>
-              <label id="customColor2Wrap"
-                class="hidden inline-flex items-center gap-1.5 text-[11px] font-semibold text-sub cursor-pointer">
-                <span>&rarr;</span>
-                <input id="customColor2" type="color" value="#a855f7"
-                  class="h-6 w-7 rounded cursor-pointer border-0 bg-transparent p-0" title="Second gradient color" />
-              </label>
+              <button id="customColor1Btn" type="button"
+                class="app-surface rounded-xl px-2.5 py-1.5 text-[11px] font-semibold text-sub hover:text-main inline-flex items-center gap-2 transition">
+                <span id="customColor1Dot" class="h-4 w-4 rounded-full border border-white/30" style="background: #00d4ff;"></span>
+                <span>Color 1</span>
+              </button>
+              <button id="customColor2Btn" type="button"
+                class="hidden app-surface rounded-xl px-2.5 py-1.5 text-[11px] font-semibold text-sub hover:text-main inline-flex items-center gap-2 transition">
+                <span id="customColor2Dot" class="h-4 w-4 rounded-full border border-white/30" style="background: #a855f7;"></span>
+                <span>Color 2</span>
+              </button>
             </div>
             <div id="stickyColorPreview"
-              class="h-6 w-24 rounded-lg border text-[10px] font-bold flex items-center justify-center text-main"
+              class="h-7 w-24 rounded-lg border text-[10px] font-bold flex items-center justify-center text-main"
               style="border-color: var(--border-strong);">
               Preview
             </div>
+          </div>
+
+          <!-- Inline Theme-Matched Custom Color Studio (No White OS Color Popup) -->
+          <div id="customColorStudio" class="hidden custom-picker-panel rounded-2xl p-3.5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span id="studioActiveSwatch" class="h-5 w-5 rounded-full border border-white/30" style="background: #00d4ff;"></span>
+                <span id="studioTargetLabel" class="text-xs font-bold text-main">Custom Color 1</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <input id="studioHexInput" type="text" maxlength="7" value="#00D4FF"
+                  class="app-input w-20 rounded-lg px-2 py-1 text-[11px] font-mono font-bold uppercase text-center"
+                  aria-label="Hex color code" />
+                <button id="closeColorStudioBtn" type="button" class="text-xs font-semibold text-sub hover:text-main px-1">Done</button>
+              </div>
+            </div>
+
+            <!-- HSL Interactive Sliders -->
+            <div class="space-y-2">
+              <div class="space-y-1">
+                <div class="flex justify-between text-[10px] font-semibold text-dim">
+                  <span>Hue</span>
+                  <span id="studioHueVal">190°</span>
+                </div>
+                <input id="studioHueRange" type="range" min="0" max="360" value="190" class="studio-range hue-track" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="space-y-1">
+                  <div class="flex justify-between text-[10px] font-semibold text-dim">
+                    <span>Vibrance</span>
+                    <span id="studioSatVal">100%</span>
+                  </div>
+                  <input id="studioSatRange" type="range" min="10" max="100" value="100" class="studio-range" />
+                </div>
+                <div class="space-y-1">
+                  <div class="flex justify-between text-[10px] font-semibold text-dim">
+                    <span>Brightness</span>
+                    <span id="studioLightVal">50%</span>
+                  </div>
+                  <input id="studioLightRange" type="range" min="25" max="82" value="50" class="studio-range" />
+                </div>
+              </div>
+            </div>
+
+            <!-- 16 Curated Designer Micro-Swatches -->
+            <div id="studioMicroSwatches" class="grid grid-cols-8 gap-1.5 pt-1"></div>
           </div>
         </div>
 
